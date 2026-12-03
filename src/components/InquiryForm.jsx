@@ -20,6 +20,7 @@ export default function InquiryForm({
   destination = "",
   origin,
   departDate = "",
+  returnDate = "",
   travelers,
   flightSnapshot = "",
   title,
@@ -30,6 +31,7 @@ export default function InquiryForm({
     destination,
     origin: origin || empty.origin,
     depart_date: departDate || "",
+    return_date: returnDate || "",
     travelers: travelers || empty.travelers,
     journey_title: journeyTitle,
   });
@@ -42,9 +44,10 @@ export default function InquiryForm({
       destination: destination || current.destination,
       origin: origin || current.origin,
       depart_date: departDate || current.depart_date,
+      return_date: returnDate || current.return_date,
       travelers: travelers || current.travelers,
     }));
-  }, [destination, origin, departDate, travelers]);
+  }, [destination, origin, departDate, returnDate, travelers]);
 
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
 
@@ -115,20 +118,20 @@ export default function InquiryForm({
       {kind !== "contact" && (
         <>
           <div className="form-row">
-            <label>From<input value={form.origin} onChange={set("origin")} /></label>
-            <label>To<input required={kind === "ticket" || kind === "domestic_ticket"} value={form.destination} onChange={set("destination")} /></label>
+            <label>{kind === "car_rental" ? "Pickup" : "From"}<input value={form.origin} onChange={set("origin")} /></label>
+            <label>{kind === "car_rental" ? "Drop-off / route" : "To"}<input required={kind === "ticket" || kind === "domestic_ticket" || kind === "car_rental"} value={form.destination} onChange={set("destination")} /></label>
           </div>
           <div className="form-row">
-            <label>Depart<input type="date" value={form.depart_date} onChange={set("depart_date")} /></label>
-            {kind !== "domestic_ticket" ? (
-              <label>Return<input type="date" value={form.return_date} onChange={set("return_date")} /></label>
-            ) : (
+            <label>{kind === "car_rental" ? "Start date" : "Depart"}<input type="date" value={form.depart_date} onChange={set("depart_date")} /></label>
+            {kind === "domestic_ticket" ? (
               <label>Cabin
                 <select value={form.cabin} onChange={set("cabin")}>
                   <option>Economy</option>
                   <option>Flexible</option>
                 </select>
               </label>
+            ) : (
+              <label>{kind === "car_rental" ? "End date" : "Return"}<input type="date" value={form.return_date} onChange={set("return_date")} /></label>
             )}
           </div>
           {kind === "ticket" && (
@@ -142,11 +145,31 @@ export default function InquiryForm({
               </select>
             </label>
           )}
+          {kind === "car_rental" && (
+            <label>
+              Driver preference
+              <select value={form.cabin} onChange={set("cabin")}>
+                <option>With driver</option>
+                <option>Self-drive</option>
+                <option>Either is fine</option>
+              </select>
+            </label>
+          )}
         </>
       )}
       <label>
         Note
-        <textarea value={form.message} onChange={set("message")} placeholder="Dates that can move, passport names, or a journey you already have in mind." />
+        <textarea
+          value={form.message}
+          onChange={set("message")}
+          placeholder={
+            kind === "domestic_ticket"
+              ? "Payment reference or screenshot note, passport names, and anything the desk should know."
+              : kind === "car_rental"
+                ? "Vehicle type, luggage, trek drop-off points, or special requests for Sajilo Rental."
+                : "Dates that can move, passport names, or a journey you already have in mind."
+          }
+        />
       </label>
       {error && <p className="muted">{error}</p>}
       <button className="btn" type="submit" disabled={state === "saving"}>

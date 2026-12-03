@@ -3,6 +3,7 @@ import Shell from "@/components/Shell";
 import Home from "@/pages/Home";
 import Tickets from "@/pages/Tickets";
 import DomesticTickets from "@/pages/DomesticTickets";
+import CarRental from "@/pages/CarRental";
 import Journeys from "@/pages/Journeys";
 import JourneyDetail from "@/pages/JourneyDetail";
 import Journal from "@/pages/Journal";
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/tickets" element={<Tickets />} />
           <Route path="/tickets/nepal" element={<DomesticTickets />} />
+          <Route path="/cars" element={<CarRental />} />
           <Route path="/journeys" element={<Journeys />} />
           <Route path="/journeys/:slug" element={<JourneyDetail />} />
           <Route path="/journal" element={<Journal />} />

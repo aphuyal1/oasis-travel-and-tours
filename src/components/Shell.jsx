@@ -36,13 +36,14 @@ export default function Shell() {
             Menu
           </button>
           <nav className={open ? "nav open" : "nav"}>
-            <NavLink to="/tickets" onClick={close}>Tickets</NavLink>
-            <NavLink to="/tickets/nepal" onClick={close}>Nepal flights</NavLink>
+            <NavLink to="/tickets" onClick={close}>International</NavLink>
+            <NavLink to="/tickets/nepal" onClick={close}>Domestic</NavLink>
+            <NavLink to="/cars" onClick={close}>Car rental</NavLink>
             <NavLink to="/journeys" onClick={close}>Packages</NavLink>
             <NavLink to="/journal" onClick={close}>Journal</NavLink>
             <NavLink to="/about" onClick={close}>About</NavLink>
             <NavLink to="/contact" onClick={close}>Contact</NavLink>
-            <Link to="/tickets" className="btn small" onClick={close}>Ask for a fare</Link>
+            <Link to={{ pathname: "/", hash: "book" }} className="btn small" onClick={close}>Book flights</Link>
           </nav>
         </div>
       </header>
@@ -75,9 +76,10 @@ export default function Shell() {
           <div>
             <h3>Desk</h3>
             <ul>
-              <li><Link to="/tickets">Worldwide ticketing</Link></li>
-              <li><Link to="/tickets/nepal">Nepal domestic flights</Link></li>
-              <li><Link to="/journeys">Nepal and world journeys</Link></li>
+              <li><Link to="/tickets">International flights</Link></li>
+              <li><Link to="/tickets/nepal">Nepal domestic + QR pay</Link></li>
+              <li><Link to="/cars">Sajilo Rental cars</Link></li>
+              <li><Link to="/journeys">Tour packages</Link></li>
               <li><Link to="/journal">News and articles</Link></li>
               <li><Link to="/about">Founder and chief executive</Link></li>
               <li><Link to="/admin">Editor sign-in</Link></li>

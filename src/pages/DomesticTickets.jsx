@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
+import DomesticPayment from "@/components/DomesticPayment";
+import FlightSearchPanel from "@/components/FlightSearchPanel";
 import InquiryForm from "@/components/InquiryForm";
 import { formatNpr, starterAirports } from "@/data/domestic";
 import { useDomesticAirports } from "@/lib/useContent";
@@ -12,33 +14,32 @@ function tomorrow() {
 }
 
 export default function DomesticTickets() {
+  const [params] = useSearchParams();
   const airports = useDomesticAirports();
   const airportList = airports.length ? airports : starterAirports;
-  const [origin, setOrigin] = useState("KTM");
-  const [destination, setDestination] = useState("PKR");
-  const [date, setDate] = useState(tomorrow());
-  const [passengers, setPassengers] = useState(1);
+  const [origin, setOrigin] = useState(params.get("origin") || "KTM");
+  const [destination, setDestination] = useState(params.get("destination") || "PKR");
+  const [date, setDate] = useState(params.get("date") || tomorrow());
+  const [passengers, setPassengers] = useState(params.get("passengers") || "1");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [showForm, setShowForm] = useState(false);
 
-  useEffect(() => {
-    setSelected(null);
-  }, [origin, destination, date]);
-
-  async function search(event) {
-    event.preventDefault();
+  async function runSearch(next = {}) {
+    const payload = {
+      origin: next.origin || origin,
+      destination: next.destination || destination,
+      date: next.date || date,
+      passengers: Number(next.passengers || passengers) || 1,
+    };
     setLoading(true);
     setError("");
     setSelected(null);
+    setShowForm(false);
     try {
-      const response = await base44.functions.invoke("searchDomesticFares", {
-        origin,
-        destination,
-        date,
-        passengers: Number(passengers) || 1,
-      });
+      const response = await base44.functions.invoke("searchDomesticFares", payload);
       const data = response?.data || response;
       if (data?.error) throw new Error(data.error);
       setResult(data);
@@ -51,26 +52,68 @@ export default function DomesticTickets() {
     }
   }
 
+  useEffect(() => {
+    const nextOrigin = params.get("origin");
+    const nextDestination = params.get("destination");
+    const nextDate = params.get("date");
+    const nextPassengers = params.get("passengers");
+    if (nextOrigin) setOrigin(nextOrigin);
+    if (nextDestination) setDestination(nextDestination);
+    if (nextDate) setDate(nextDate);
+    if (nextPassengers) setPassengers(nextPassengers);
+    if (params.get("autosearch") === "1" && nextOrigin && nextDestination && nextDate) {
+      runSearch({
+        origin: nextOrigin,
+        destination: nextDestination,
+        date: nextDate,
+        passengers: nextPassengers || "1",
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+
+  useEffect(() => {
+    setSelected(null);
+    setShowForm(false);
+  }, [origin, destination, date]);
+
+  function onSearch(event) {
+    event.preventDefault();
+    runSearch();
+  }
+
+  function selectFare(fare) {
+    setSelected(fare);
+    setShowForm(false);
+    window.requestAnimationFrame(() => {
+      document.getElementById("pay-domestic")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   const selectedSummary = selected
-    ? `${selected.airline_name} ${selected.flight_number || ""} · ${selected.origin}→${selected.destination} · ${selected.depart_time || "time TBC"} · ${formatNpr(selected.price_npr)} · ${selected.source === "live" ? "live airline price" : "desk rate"}`
+    ? `${selected.airline_name} ${selected.flight_number || ""} · ${selected.origin}→${selected.destination} · ${selected.depart_time || "time TBC"} · ${formatNpr(selected.price_npr)} · paid via Siddhartha QR · ${selected.source === "live" ? "live airline price" : "desk rate"}`
     : "";
 
   return (
-    <main className="wrap" style={{ paddingBottom: 72 }}>
-      <header className="page-hero">
-        <p className="eyebrow">Nepal domestic ticketing</p>
-        <h1>Flights across Nepal, priced for the day you fly.</h1>
+    <main style={{ paddingBottom: 72 }}>
+      <header className="wrap page-hero">
+        <p className="eyebrow">Nepal domestic flights</p>
+        <h1>Search, select, pay by QR, then send your details.</h1>
         <p>
-          Search Kathmandu, Pokhara, Biratnagar, Bhairahawa, Lukla, and the rest of the domestic network.
-          When airline API keys are connected in the admin desk, live fares appear here. Until then, published desk rates stay visible.
+          Live airline pricing appears when API keys are connected in admin. Desk rates stay available in the meantime.
+          After you choose a flight, pay via Siddhartha Bank QR and confirm the booking below.
         </p>
         <p style={{ marginTop: 14 }}>
-          <Link className="btn ghost small" to="/tickets">Worldwide tickets</Link>
+          <Link className="btn ghost small" to="/tickets">International flights</Link>
         </p>
       </header>
 
-      <section className="domestic-search panel">
-        <form className="form" onSubmit={search}>
+      <section className="wrap" style={{ marginBottom: 28 }}>
+        <FlightSearchPanel defaultMode="domestic" compact />
+      </section>
+
+      <section className="wrap domestic-search panel">
+        <form className="form" onSubmit={onSearch}>
           <div className="form-row">
             <label>From
               <select required value={origin} onChange={(event) => setOrigin(event.target.value)}>
@@ -101,10 +144,12 @@ export default function DomesticTickets() {
         </form>
       </section>
 
-      {error ? <p className="muted" style={{ color: "var(--clay)" }}>{error}</p> : null}
+      <div className="wrap">
+        {error ? <p className="muted" style={{ color: "var(--clay)" }}>{error}</p> : null}
+      </div>
 
       {result ? (
-        <section className="section" style={{ paddingTop: 28 }}>
+        <section className="wrap section" style={{ paddingTop: 28 }}>
           <div className="section-head">
             <h2>{result.origin} → {result.destination}</h2>
             <p>{result.meta?.note}</p>
@@ -121,8 +166,8 @@ export default function DomesticTickets() {
                 <div className="fare-price">
                   <strong>{formatNpr(fare.price_npr)}</strong>
                   <small>per adult · {fare.currency || "NPR"}</small>
-                  <button className="btn small" type="button" onClick={() => setSelected(fare)}>
-                    {selected?.id === fare.id ? "Selected" : "Select"}
+                  <button className="btn small" type="button" onClick={() => selectFare(fare)}>
+                    {selected?.id === fare.id ? "Selected" : "Select & pay"}
                   </button>
                 </div>
               </article>
@@ -134,28 +179,52 @@ export default function DomesticTickets() {
         </section>
       ) : null}
 
-      <section className="detail" style={{ marginTop: 28 }}>
+      {selected ? (
+        <div className="wrap">
+          <DomesticPayment
+            fare={selected}
+            passengers={passengers}
+            onPaid={() => {
+              setShowForm(true);
+              window.requestAnimationFrame(() => {
+                document.getElementById("domestic-booking-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              });
+            }}
+          />
+        </div>
+      ) : null}
+
+      <section className="wrap detail" style={{ marginTop: 28 }} id="domestic-booking-form">
         <div>
-          <h2 style={{ fontSize: 36, marginBottom: 10 }}>Why book domestic here</h2>
+          <h2 style={{ fontSize: 36, marginBottom: 10 }}>
+            {selected ? (showForm ? "Confirm after payment" : "Next: pay, then confirm") : "Need help from the desk?"}
+          </h2>
           <ul className="checklist">
-            <li>Same Kathmandu desk that already holds your trek or international ticket.</li>
-            <li>Live airline pricing when the admin connects each airline API key.</li>
-            <li>Desk rates remain published for common sectors while integrations are pending.</li>
-            <li>Lukla and mountain sectors include a plain note about weather and weight.</li>
+            <li>Select a fare to open the colorful QR payment panel.</li>
+            <li>Pay via Siddhartha Bank, then send names and contacts.</li>
+            <li>Include your payment screenshot note so the desk can match the booking.</li>
+            <li>Airline API keys will replace desk rates with live prices when connected.</li>
           </ul>
         </div>
-        <InquiryForm
-          kind="domestic_ticket"
-          title={selected ? "Hold this domestic flight." : "Ask for a Nepal domestic ticket."}
-          intro={selected
-            ? "We received your selected fare. Confirm names and contacts; the desk will recheck the live airline price before issuing."
-            : "Tell us the sector and date if the search did not show a fare you need."}
-          origin={origin}
-          destination={destination}
-          departDate={date}
-          travelers={String(passengers)}
-          flightSnapshot={selectedSummary}
-        />
+        {(showForm || !selected) ? (
+          <InquiryForm
+            kind="domestic_ticket"
+            title={selected ? "Booking details after QR payment" : "Ask for a Nepal domestic ticket"}
+            intro={selected
+              ? "Tell us you paid via Siddhartha QR (and paste the reference if you have one). The desk rechecks the fare before issuing."
+              : "Tell us the sector and date if the search did not show a fare you need."}
+            origin={origin}
+            destination={destination}
+            departDate={date}
+            travelers={String(passengers)}
+            flightSnapshot={selectedSummary}
+          />
+        ) : (
+          <div className="panel">
+            <h3 style={{ fontSize: 28, marginBottom: 8 }}>Payment first</h3>
+            <p className="muted">Scan the QR above, then tap “I have paid” to open the booking form.</p>
+          </div>
+        )}
       </section>
     </main>
   );

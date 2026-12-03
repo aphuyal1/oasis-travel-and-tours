@@ -21,12 +21,12 @@ export const siteDefaults = {
   address: company.address,
   hours: company.hours,
   hero_eyebrow: "Kathmandu · Nepal",
-  hero_title: "Ticketing first. *Tour packages* that follow the fare.",
+  hero_title: "Book *international* and *Nepal* flights first.",
   hero_lede:
-    "Oasis Holidays Travels & Tours starts with air tickets — worldwide from Kathmandu and domestic across Nepal — then builds travel and tour packages through the Himalaya, Thailand, Malaysia, Singapore, and Dubai.",
+    "Search international routes for a desk quote, or Nepal domestic flights for fares and Siddhartha Bank QR payment. Then add Sajilo Rental cars and tour packages when the trip needs them.",
   hero_image_url: "/places/hero.jpg",
-  ticket_card_title: "Fares first.",
-  ticket_card_text: "Worldwide and Nepal domestic tickets, with baggage and change rules in plain language.",
+  ticket_card_title: "Flights first.",
+  ticket_card_text: "International form for the desk. Domestic search with QR pay when you select a fare.",
   footer_blurb:
     "A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai. The mountains stay on the itinerary. The fare rules stay in plain language.",
   about_intro:

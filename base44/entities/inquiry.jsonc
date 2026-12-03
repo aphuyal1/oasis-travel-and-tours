@@ -5,7 +5,7 @@
   "properties": {
     "kind": {
       "type": "string",
-      "enum": ["ticket", "domestic_ticket", "journey", "contact"],
+      "enum": ["ticket", "domestic_ticket", "car_rental", "journey", "contact"],
       "description": "Request type"
     },
     "flight_snapshot": {
