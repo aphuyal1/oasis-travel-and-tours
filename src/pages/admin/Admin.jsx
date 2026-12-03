@@ -49,7 +49,6 @@ function useAdmin() {
 }
 
 function Gate({ phase }) {
-  const signIn = () => base44.auth.redirectToLogin(`${window.location.origin}/admin`);
   return (
     <div className="login-gate">
       <div className="panel login-card">
@@ -62,10 +61,15 @@ function Gate({ phase }) {
         {phase === "signedout" && (
           <>
             <p>Sign in with an Oasis admin account to edit the landing page, logo, profiles, news, articles, and journeys.</p>
-            <button className="btn" type="button" onClick={signIn}>Sign in</button>
+            <Link className="btn" to="/login?from_url=/admin">Sign in</Link>
           </>
         )}
-        {phase === "forbidden" && <p>This account can read the site, but only an admin can publish.</p>}
+        {phase === "forbidden" && (
+          <>
+            <p>This account can read the site, but only an admin can publish.</p>
+            <button className="btn ghost" type="button" onClick={() => base44.auth.logout("/login?from_url=/admin")}>Sign out and try another account</button>
+          </>
+        )}
         <p style={{ marginTop: 18 }}><Link to="/">Return to the site</Link></p>
       </div>
     </div>

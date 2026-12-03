@@ -8,6 +8,7 @@ import Journal from "@/pages/Journal";
 import StoryPage from "@/pages/StoryPage";
 import About from "@/pages/About";
 import Contact from "@/pages/Contact";
+import Login from "@/pages/Login";
 import Admin from "@/pages/admin/Admin";
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
         </Route>
+        <Route path="/login" element={<Login />} />
         <Route path="/admin/*" element={<Admin />} />
       </Routes>
     </BrowserRouter>
