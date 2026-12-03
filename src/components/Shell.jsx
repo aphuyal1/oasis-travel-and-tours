@@ -27,14 +27,10 @@ export default function Shell() {
         <div className="wrap header-inner">
           <Link to="/" className="brand" onClick={close} aria-label={companyName}>
             {logo ? (
-              <img className="mark mark-image" src={logo} alt={companyName} />
+              <img className="mark-image" src={logo} alt={companyName} />
             ) : (
               <DefaultMark />
             )}
-            <span className="brand-name">
-              {shortName}
-              <small>Holidays Travels & Tours</small>
-            </span>
           </Link>
           <button className="nav-toggle" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
             Menu

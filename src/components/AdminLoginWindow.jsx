@@ -23,7 +23,7 @@ export default function AdminLoginWindow({
   const companyName = settings.company_name || "Oasis Travel and Tours";
   const shortName = settings.short_name || "Oasis";
   const hero = settings.hero_image_url || "/places/hero.jpg";
-  const logo = settings.logo_url;
+  const logo = settings.logo_url || "/logo.jpg";
 
   const startGoogle = () => {
     if (onGoogle) onGoogle();
