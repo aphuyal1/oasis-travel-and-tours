@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import AirportPicker from "@/components/AirportPicker";
 import { submitInquiry } from "@/lib/useContent";
 
 const empty = {
   name: "",
   email: "",
   phone: "",
-  origin: "Kathmandu",
+  origin: "Kathmandu (KTM) · Tribhuvan International Airport",
   destination: "",
   depart_date: "",
   return_date: "",
@@ -118,8 +119,29 @@ export default function InquiryForm({
       {kind !== "contact" && (
         <>
           <div className="form-row">
-            <label>{kind === "car_rental" ? "Pickup" : "From"}<input value={form.origin} onChange={set("origin")} /></label>
-            <label>{kind === "car_rental" ? "Drop-off / route" : "To"}<input required={kind === "ticket" || kind === "domestic_ticket" || kind === "car_rental"} value={form.destination} onChange={set("destination")} /></label>
+            {kind === "ticket" ? (
+              <>
+                <AirportPicker
+                  label="From"
+                  required
+                  value={form.origin}
+                  placeholder="Type city or IATA code"
+                  onChange={(next) => setForm((current) => ({ ...current, origin: next }))}
+                />
+                <AirportPicker
+                  label="To"
+                  required
+                  value={form.destination}
+                  placeholder="Type city or IATA code"
+                  onChange={(next) => setForm((current) => ({ ...current, destination: next }))}
+                />
+              </>
+            ) : (
+              <>
+                <label>{kind === "car_rental" ? "Pickup" : "From"}<input value={form.origin} onChange={set("origin")} /></label>
+                <label>{kind === "car_rental" ? "Drop-off / route" : "To"}<input required={kind === "domestic_ticket" || kind === "car_rental"} value={form.destination} onChange={set("destination")} /></label>
+              </>
+            )}
           </div>
           <div className="form-row">
             <label>{kind === "car_rental" ? "Start date" : "Depart"}<input type="date" value={form.depart_date} onChange={set("depart_date")} /></label>

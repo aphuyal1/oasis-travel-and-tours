@@ -70,8 +70,8 @@ export default function FlightSearchPanel({ defaultMode = "international", compa
           <InquiryForm
             kind="ticket"
             title="International flight inquiry"
-            intro="Name, contacts, cities, and dates. The desk replies with options before anything is issued."
-            origin="Kathmandu"
+            intro="Type to search airports worldwide, then send your details. The inquiry goes to the admin portal."
+            origin="Kathmandu (KTM) · Tribhuvan International Airport"
           />
         </div>
       ) : (

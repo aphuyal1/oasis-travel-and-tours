@@ -36,8 +36,8 @@ export default function Tickets() {
         <InquiryForm
           kind="ticket"
           title="International flight inquiry"
-          intro="Tell us who is traveling and where. The desk answers by email with honest options."
-          origin="Kathmandu"
+          intro="Search and choose airports for From and To, then send traveler details. The desk answers by email with honest options."
+          origin="Kathmandu (KTM) · Tribhuvan International Airport"
         />
       </section>
     </main>
