@@ -38,6 +38,7 @@ export default function Shell() {
           <nav className={open ? "nav open" : "nav"}>
             <NavLink to="/journeys" onClick={close}>Journeys</NavLink>
             <NavLink to="/tickets" onClick={close}>Tickets</NavLink>
+            <NavLink to="/tickets/nepal" onClick={close}>Nepal flights</NavLink>
             <NavLink to="/journal" onClick={close}>Journal</NavLink>
             <NavLink to="/about" onClick={close}>About</NavLink>
             <NavLink to="/contact" onClick={close}>Contact</NavLink>
@@ -75,6 +76,7 @@ export default function Shell() {
             <h3>Desk</h3>
             <ul>
               <li><Link to="/tickets">Worldwide ticketing</Link></li>
+              <li><Link to="/tickets/nepal">Nepal domestic flights</Link></li>
               <li><Link to="/journeys">Nepal and world journeys</Link></li>
               <li><Link to="/journal">News and articles</Link></li>
               <li><Link to="/about">Founder and chief executive</Link></li>

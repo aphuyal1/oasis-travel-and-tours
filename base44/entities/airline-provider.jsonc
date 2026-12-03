@@ -1,0 +1,44 @@
+{
+  "name": "AirlineProvider",
+  "type": "object",
+  "description": "Nepal domestic airline API credentials and connection settings. Keys are admin-only and never exposed to the public site.",
+  "properties": {
+    "name": { "type": "string", "description": "Display name, e.g. Buddha Air" },
+    "code": { "type": "string", "description": "Airline code, e.g. U4" },
+    "adapter": {
+      "type": "string",
+      "enum": ["generic_rest", "manual_only"],
+      "default": "generic_rest",
+      "description": "How fares are fetched"
+    },
+    "api_base_url": { "type": "string", "description": "Airline or aggregator API base URL" },
+    "search_path": {
+      "type": "string",
+      "default": "/flights/search",
+      "description": "Path appended to the base URL for fare search"
+    },
+    "auth_style": {
+      "type": "string",
+      "enum": ["bearer", "api_key_header", "api_key_query", "basic"],
+      "default": "bearer",
+      "description": "How the API key is sent"
+    },
+    "auth_header_name": {
+      "type": "string",
+      "default": "Authorization",
+      "description": "Header name when using api_key_header"
+    },
+    "api_key": { "type": "string", "description": "Primary API key or token from the airline" },
+    "api_secret": { "type": "string", "description": "Optional second secret / password" },
+    "notes": { "type": "string", "description": "Internal notes about the integration" },
+    "enabled": { "type": "boolean", "default": false },
+    "sort_order": { "type": "number", "default": 1 }
+  },
+  "required": ["name", "code"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -11,6 +11,13 @@ import {
   stories as starterStories,
   youtubeEmbedId,
 } from "@/data/library";
+import {
+  starterAirlineProviders,
+  starterAirports,
+  starterDomesticFares,
+} from "@/data/domestic";
+
+const KEY_MASK = "••••••••keep••••";
 
 function stripMeta(record) {
   const payload = { ...record };
@@ -78,6 +85,9 @@ function Side() {
       <NavLink to="/admin/videos">YouTube reviews</NavLink>
       <NavLink to="/admin/stories">News and articles</NavLink>
       <NavLink to="/admin/journeys">Journeys and pricing</NavLink>
+      <NavLink to="/admin/airlines">Domestic airlines / API keys</NavLink>
+      <NavLink to="/admin/airports">Nepal airports</NavLink>
+      <NavLink to="/admin/domestic-fares">Domestic desk fares</NavLink>
       <NavLink to="/admin/leaders">Founder and CEO</NavLink>
       <NavLink to="/admin/inquiries">Inquiries</NavLink>
       <button className="linkish" type="button" onClick={() => base44.auth.logout("/")}>Sign out</button>
@@ -613,6 +623,311 @@ function LeaderEditor() {
   );
 }
 
+function maskSecrets(row) {
+  return {
+    ...row,
+    api_key: row.api_key ? KEY_MASK : "",
+    api_secret: row.api_secret ? KEY_MASK : "",
+    has_api_key: Boolean(row.api_key),
+    has_api_secret: Boolean(row.api_secret),
+  };
+}
+
+function AirlineProviderEditor() {
+  const blank = {
+    name: "",
+    code: "",
+    adapter: "generic_rest",
+    api_base_url: "",
+    search_path: "/flights/search",
+    auth_style: "bearer",
+    auth_header_name: "Authorization",
+    api_key: "",
+    api_secret: "",
+    notes: "",
+    enabled: false,
+    sort_order: 1,
+  };
+  const [rows, setRows] = useState([]);
+  const [draft, setDraft] = useState(blank);
+  const [message, setMessage] = useState("");
+  const [testing, setTesting] = useState(false);
+
+  const load = () => base44.entities.AirlineProvider.list("sort_order", 50)
+    .then((items) => setRows(items.map(maskSecrets)))
+    .catch((error) => setMessage(error.message));
+  useEffect(() => { load(); }, []);
+
+  const set = (key) => (event) => {
+    const value = event.target.type === "checkbox" ? event.target.checked : event.target.value;
+    setDraft((current) => ({ ...current, [key]: value }));
+  };
+
+  const save = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    try {
+      const payload = stripMeta({
+        ...draft,
+        sort_order: Number(draft.sort_order) || 1,
+        enabled: Boolean(draft.enabled),
+      });
+      delete payload.has_api_key;
+      delete payload.has_api_secret;
+      if (draft.id) {
+        const existing = await base44.entities.AirlineProvider.get(draft.id);
+        if (!payload.api_key || payload.api_key === KEY_MASK) payload.api_key = existing.api_key || "";
+        if (!payload.api_secret || payload.api_secret === KEY_MASK) payload.api_secret = existing.api_secret || "";
+        await base44.entities.AirlineProvider.update(draft.id, payload);
+      } else {
+        if (payload.api_key === KEY_MASK) payload.api_key = "";
+        if (payload.api_secret === KEY_MASK) payload.api_secret = "";
+        await base44.entities.AirlineProvider.create(payload);
+      }
+      setDraft(blank);
+      setMessage("Airline connection saved. Keys stay admin-only and are never shown on the public site.");
+      load();
+    } catch (error) {
+      setMessage(error.message || "Could not save airline provider.");
+    }
+  };
+
+  const testConnection = async () => {
+    if (!draft.id) {
+      setMessage("Save the airline first, then test the connection.");
+      return;
+    }
+    setTesting(true);
+    setMessage("Testing airline API…");
+    try {
+      const response = await base44.functions.invoke("testAirlineProvider", {
+        provider_id: draft.id,
+        origin: "KTM",
+        destination: "PKR",
+      });
+      const data = response?.data || response;
+      if (data?.error) throw new Error(data.error);
+      setMessage(`Test ${data.status}: ${data.detail || ""} · ${data.fare_count || 0} fare(s) returned.`);
+    } catch (error) {
+      setMessage(error.message || "Airline test failed.");
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  return (
+    <section>
+      <h1 style={{ fontSize: 42 }}>Domestic airlines / API keys</h1>
+      <p className="muted">
+        Paste each airline or aggregator API base URL and key here. The public Nepal flights page calls a secure backend function that reads these keys; visitors never see them.
+        Until a live API answers, published desk fares still show on the site.
+      </p>
+      {message && <p>{message}</p>}
+      <div className="editor">
+        <form className="form panel" onSubmit={save}>
+          <div className="form-row">
+            <label>Airline name<input required value={draft.name} onChange={set("name")} placeholder="Buddha Air" /></label>
+            <label>Code<input required value={draft.code} onChange={set("code")} placeholder="U4" /></label>
+          </div>
+          <div className="form-row">
+            <label>Adapter
+              <select value={draft.adapter || "generic_rest"} onChange={set("adapter")}>
+                <option value="generic_rest">Generic REST search API</option>
+                <option value="manual_only">Manual / desk fares only</option>
+              </select>
+            </label>
+            <label>Auth style
+              <select value={draft.auth_style || "bearer"} onChange={set("auth_style")}>
+                <option value="bearer">Bearer token</option>
+                <option value="api_key_header">API key header</option>
+                <option value="api_key_query">API key query param</option>
+                <option value="basic">Basic auth</option>
+              </select>
+            </label>
+          </div>
+          <label>API base URL<input value={draft.api_base_url || ""} onChange={set("api_base_url")} placeholder="https://partner.airline.example/api/" /></label>
+          <div className="form-row">
+            <label>Search path<input value={draft.search_path || ""} onChange={set("search_path")} placeholder="/flights/search" /></label>
+            <label>Auth header name<input value={draft.auth_header_name || ""} onChange={set("auth_header_name")} placeholder="X-API-Key" /></label>
+          </div>
+          <div className="form-row">
+            <label>API key<input type="password" value={draft.api_key || ""} onChange={set("api_key")} placeholder={draft.has_api_key ? "Key saved — paste to replace" : "Paste airline API key"} autoComplete="off" /></label>
+            <label>API secret (optional)<input type="password" value={draft.api_secret || ""} onChange={set("api_secret")} placeholder={draft.has_api_secret ? "Secret saved — paste to replace" : "Optional second secret"} autoComplete="off" /></label>
+          </div>
+          <label>Sort order<input type="number" value={draft.sort_order || 1} onChange={set("sort_order")} /></label>
+          <label>Notes<textarea value={draft.notes || ""} onChange={set("notes")} /></label>
+          <label style={{ textTransform: "none" }}>
+            <span><input type="checkbox" checked={Boolean(draft.enabled)} onChange={set("enabled")} /> Enabled for live Nepal flight search</span>
+          </label>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            <button className="btn" type="submit">{draft.id ? "Update airline" : "Add airline"}</button>
+            <button className="btn ghost" type="button" disabled={testing || !draft.id} onClick={testConnection}>
+              {testing ? "Testing…" : "Test KTM→PKR"}
+            </button>
+            <button className="btn ghost" type="button" onClick={() => setDraft(blank)}>New</button>
+            {draft.id && (
+              <button className="btn ghost" type="button" onClick={async () => {
+                await base44.entities.AirlineProvider.delete(draft.id);
+                setDraft(blank);
+                load();
+              }}>Delete</button>
+            )}
+          </div>
+        </form>
+        <div>
+          {rows.map((row) => (
+            <button key={row.id} type="button" className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} onClick={() => setDraft(row)}>
+              <span className="pill">{row.code}</span> <span className="pill">{row.enabled ? "Live search on" : "Off"}</span>
+              <strong style={{ display: "block", marginTop: 6 }}>{row.name}</strong>
+              <span className="muted">{row.api_base_url || "No API URL yet"} · {row.has_api_key ? "Key saved" : "No key"}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AirportEditor() {
+  const blank = { code: "", city: "", name: "", region: "", published: true, sort_order: 1 };
+  const [rows, setRows] = useState([]);
+  const [draft, setDraft] = useState(blank);
+  const [message, setMessage] = useState("");
+  const load = () => base44.entities.DomesticAirport.list("sort_order", 100).then(setRows);
+  useEffect(() => { load(); }, []);
+  const set = (key) => (event) => {
+    const value = event.target.type === "checkbox" ? event.target.checked : event.target.value;
+    setDraft((current) => ({ ...current, [key]: value }));
+  };
+  const save = async (event) => {
+    event.preventDefault();
+    const payload = stripMeta({
+      ...draft,
+      code: String(draft.code || "").trim().toUpperCase(),
+      sort_order: Number(draft.sort_order) || 1,
+      published: Boolean(draft.published),
+    });
+    if (draft.id) await base44.entities.DomesticAirport.update(draft.id, payload);
+    else await base44.entities.DomesticAirport.create(payload);
+    setDraft(blank);
+    setMessage("Airport saved.");
+    load();
+  };
+  return (
+    <section>
+      <h1 style={{ fontSize: 42 }}>Nepal airports</h1>
+      <p className="muted">These airports power the From / To lists on Nepal domestic flight search.</p>
+      {message && <p>{message}</p>}
+      <div className="editor">
+        <form className="form panel" onSubmit={save}>
+          <div className="form-row">
+            <label>Code<input required value={draft.code} onChange={set("code")} placeholder="KTM" /></label>
+            <label>City<input required value={draft.city} onChange={set("city")} /></label>
+          </div>
+          <label>Airport name<input required value={draft.name} onChange={set("name")} /></label>
+          <div className="form-row">
+            <label>Region<input value={draft.region || ""} onChange={set("region")} /></label>
+            <label>Sort order<input type="number" value={draft.sort_order || 1} onChange={set("sort_order")} /></label>
+          </div>
+          <label style={{ textTransform: "none" }}><span><input type="checkbox" checked={Boolean(draft.published)} onChange={set("published")} /> Published</span></label>
+          <button className="btn" type="submit">{draft.id ? "Update airport" : "Add airport"}</button>
+        </form>
+        <div>
+          {rows.map((row) => (
+            <button key={row.id} type="button" className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} onClick={() => setDraft(row)}>
+              <span className="pill">{row.code}</span>
+              <strong style={{ display: "block", marginTop: 6 }}>{row.city}</strong>
+              <span className="muted">{row.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function DomesticFareEditor() {
+  const blank = {
+    airline_name: "",
+    airline_code: "",
+    origin: "KTM",
+    destination: "PKR",
+    flight_number: "",
+    depart_time: "",
+    arrive_time: "",
+    price_npr: 0,
+    currency: "NPR",
+    notes: "",
+    published: true,
+    sort_order: 1,
+  };
+  const [rows, setRows] = useState([]);
+  const [draft, setDraft] = useState(blank);
+  const [message, setMessage] = useState("");
+  const load = () => base44.entities.DomesticFare.list("sort_order", 200).then(setRows);
+  useEffect(() => { load(); }, []);
+  const set = (key) => (event) => {
+    const value = event.target.type === "checkbox" ? event.target.checked : event.target.value;
+    setDraft((current) => ({ ...current, [key]: value }));
+  };
+  const save = async (event) => {
+    event.preventDefault();
+    const payload = stripMeta({
+      ...draft,
+      origin: String(draft.origin || "").trim().toUpperCase(),
+      destination: String(draft.destination || "").trim().toUpperCase(),
+      price_npr: Number(draft.price_npr) || 0,
+      sort_order: Number(draft.sort_order) || 1,
+      published: Boolean(draft.published),
+      currency: "NPR",
+    });
+    if (draft.id) await base44.entities.DomesticFare.update(draft.id, payload);
+    else await base44.entities.DomesticFare.create(payload);
+    setDraft(blank);
+    setMessage("Desk fare saved. It appears on Nepal flight search when the sector matches.");
+    load();
+  };
+  return (
+    <section>
+      <h1 style={{ fontSize: 42 }}>Domestic desk fares</h1>
+      <p className="muted">Publish Nepal sector rates the desk can show while airline APIs are offline or not yet connected. Live airline results appear beside these when an API key is enabled.</p>
+      {message && <p>{message}</p>}
+      <div className="editor">
+        <form className="form panel" onSubmit={save}>
+          <div className="form-row">
+            <label>Airline<input required value={draft.airline_name} onChange={set("airline_name")} /></label>
+            <label>Code<input value={draft.airline_code || ""} onChange={set("airline_code")} /></label>
+          </div>
+          <div className="form-row">
+            <label>Origin<input required value={draft.origin} onChange={set("origin")} /></label>
+            <label>Destination<input required value={draft.destination} onChange={set("destination")} /></label>
+          </div>
+          <div className="form-row">
+            <label>Flight no.<input value={draft.flight_number || ""} onChange={set("flight_number")} /></label>
+            <label>Price (NRs)<input required type="number" value={draft.price_npr} onChange={set("price_npr")} /></label>
+          </div>
+          <div className="form-row">
+            <label>Depart time<input value={draft.depart_time || ""} onChange={set("depart_time")} placeholder="07:15" /></label>
+            <label>Arrive time<input value={draft.arrive_time || ""} onChange={set("arrive_time")} placeholder="07:40" /></label>
+          </div>
+          <label>Notes<textarea value={draft.notes || ""} onChange={set("notes")} /></label>
+          <label style={{ textTransform: "none" }}><span><input type="checkbox" checked={Boolean(draft.published)} onChange={set("published")} /> Published</span></label>
+          <button className="btn" type="submit">{draft.id ? "Update fare" : "Add fare"}</button>
+        </form>
+        <div>
+          {rows.map((row) => (
+            <button key={row.id} type="button" className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} onClick={() => setDraft(row)}>
+              <span className="pill">{row.origin}→{row.destination}</span>
+              <strong style={{ display: "block", marginTop: 6 }}>{row.airline_name} {row.flight_number}</strong>
+              <span className="muted">NRs {Number(row.price_npr || 0).toLocaleString("en-NP")}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Inquiries() {
   const [rows, setRows] = useState([]);
   const load = () => base44.entities.Inquiry.list("-created_date", 100).then(setRows);
@@ -630,7 +945,11 @@ function Inquiries() {
               <td>{String(row.created_date || "").slice(0, 10)}</td>
               <td><span className="pill">{row.kind}</span></td>
               <td>{row.name}<br /><span className="muted">{row.email}<br />{row.phone}</span></td>
-              <td>{row.origin} → {row.destination || row.journey_title}<br /><span className="muted">{row.message}</span></td>
+              <td>
+                {row.origin} → {row.destination || row.journey_title}
+                {row.flight_snapshot ? <><br /><span className="muted">{row.flight_snapshot}</span></> : null}
+                <br /><span className="muted">{row.message}</span>
+              </td>
               <td>
                 <select value={row.status || "new"} onChange={async (event) => {
                   await base44.entities.Inquiry.update(row.id, { status: event.target.value });
@@ -654,26 +973,32 @@ function Overview() {
   const [message, setMessage] = useState("");
   const seed = async () => {
     setMessage("Copying the starter library onto the desk…");
-    const [stories, trips, people, settings, reviews] = await Promise.all([
+    const [stories, trips, people, settings, reviews, airports, airlines, fares] = await Promise.all([
       base44.entities.Story.list(),
       base44.entities.Journey.list(),
       base44.entities.Leader.list(),
       base44.entities.SiteSettings.filter({ key: "main" }),
       base44.entities.GoogleReview.list(),
+      base44.entities.DomesticAirport.list(),
+      base44.entities.AirlineProvider.list(),
+      base44.entities.DomesticFare.list(),
     ]);
     if (!stories.length) await base44.entities.Story.bulkCreate(starterStories);
     if (!trips.length) await base44.entities.Journey.bulkCreate(starterJourneys);
     if (!people.length) await base44.entities.Leader.bulkCreate(starterLeaders);
     if (!settings.length) await base44.entities.SiteSettings.create(siteDefaults);
     if (!reviews.length) await base44.entities.GoogleReview.bulkCreate(starterGoogleReviews);
-    setMessage("Starter landing page, reviews, news, articles, journeys, and leadership profiles are ready to edit.");
+    if (!airports.length) await base44.entities.DomesticAirport.bulkCreate(starterAirports);
+    if (!airlines.length) await base44.entities.AirlineProvider.bulkCreate(starterAirlineProviders);
+    if (!fares.length) await base44.entities.DomesticFare.bulkCreate(starterDomesticFares);
+    setMessage("Starter library ready, including Nepal airports, airline API slots, and desk fares.");
   };
   return (
     <section>
       <h1 style={{ fontSize: 48 }}>Good morning from Kathmandu.</h1>
       <p className="muted">
         Admins can upload the logo, rewrite the landing page, manage Google reviews and YouTube traveler videos,
-        edit founder and CEO profiles, publish news and articles, and price each journey in USD or NRs.
+        edit founder and CEO profiles, publish news and articles, price journeys in USD or NRs, and connect Nepal domestic airline API keys for live fares.
       </p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         <Link className="btn" to="/admin/site">Edit landing page</Link>
@@ -681,6 +1006,7 @@ function Overview() {
         <Link className="btn ghost" to="/admin/videos">YouTube reviews</Link>
         <Link className="btn ghost" to="/admin/leaders">Edit profiles</Link>
         <Link className="btn ghost" to="/admin/journeys">Edit pricing</Link>
+        <Link className="btn ghost" to="/admin/airlines">Domestic airline APIs</Link>
         <button className="btn ghost" type="button" onClick={seed}>Load starter library</button>
       </div>
       {message && <p>{message}</p>}
@@ -702,6 +1028,9 @@ export default function Admin() {
           <Route path="videos" element={<ReviewVideoEditor />} />
           <Route path="stories" element={<StoryEditor />} />
           <Route path="journeys" element={<JourneyEditor />} />
+          <Route path="airlines" element={<AirlineProviderEditor />} />
+          <Route path="airports" element={<AirportEditor />} />
+          <Route path="domestic-fares" element={<DomesticFareEditor />} />
           <Route path="leaders" element={<LeaderEditor />} />
           <Route path="inquiries" element={<Inquiries />} />
         </Routes>

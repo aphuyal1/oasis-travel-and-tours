@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { submitInquiry } from "@/lib/useContent";
 
 const empty = {
@@ -14,10 +14,37 @@ const empty = {
   message: "",
 };
 
-export default function InquiryForm({ kind = "contact", journeyTitle = "", destination = "", title, intro }) {
-  const [form, setForm] = useState({ ...empty, destination, journey_title: journeyTitle });
+export default function InquiryForm({
+  kind = "contact",
+  journeyTitle = "",
+  destination = "",
+  origin,
+  departDate = "",
+  travelers,
+  flightSnapshot = "",
+  title,
+  intro,
+}) {
+  const [form, setForm] = useState({
+    ...empty,
+    destination,
+    origin: origin || empty.origin,
+    depart_date: departDate || "",
+    travelers: travelers || empty.travelers,
+    journey_title: journeyTitle,
+  });
   const [state, setState] = useState("idle");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setForm((current) => ({
+      ...current,
+      destination: destination || current.destination,
+      origin: origin || current.origin,
+      depart_date: departDate || current.depart_date,
+      travelers: travelers || current.travelers,
+    }));
+  }, [destination, origin, departDate, travelers]);
 
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
 
@@ -39,9 +66,17 @@ export default function InquiryForm({ kind = "contact", journeyTitle = "", desti
         cabin: form.cabin,
         journey_title: journeyTitle || form.destination,
         message: form.message.trim(),
+        flight_snapshot: flightSnapshot || undefined,
       });
       setState(result.stored);
-      setForm({ ...empty, destination, journey_title: journeyTitle });
+      setForm({
+        ...empty,
+        destination,
+        origin: origin || empty.origin,
+        depart_date: departDate || "",
+        travelers: travelers || empty.travelers,
+        journey_title: journeyTitle,
+      });
     } catch (err) {
       console.error(err);
       setError("The desk could not take that request just now. Please write to hello@oasistravelandtours.com.");
@@ -67,6 +102,7 @@ export default function InquiryForm({ kind = "contact", journeyTitle = "", desti
       <div>
         <h2 style={{ fontSize: 34 }}>{title}</h2>
         <p className="muted">{intro}</p>
+        {flightSnapshot ? <p className="fare-selected muted">{flightSnapshot}</p> : null}
       </div>
       <div className="form-row">
         <label>Name<input required value={form.name} onChange={set("name")} autoComplete="name" /></label>
@@ -80,11 +116,20 @@ export default function InquiryForm({ kind = "contact", journeyTitle = "", desti
         <>
           <div className="form-row">
             <label>From<input value={form.origin} onChange={set("origin")} /></label>
-            <label>To<input required={kind === "ticket"} value={form.destination} onChange={set("destination")} /></label>
+            <label>To<input required={kind === "ticket" || kind === "domestic_ticket"} value={form.destination} onChange={set("destination")} /></label>
           </div>
           <div className="form-row">
             <label>Depart<input type="date" value={form.depart_date} onChange={set("depart_date")} /></label>
-            <label>Return<input type="date" value={form.return_date} onChange={set("return_date")} /></label>
+            {kind !== "domestic_ticket" ? (
+              <label>Return<input type="date" value={form.return_date} onChange={set("return_date")} /></label>
+            ) : (
+              <label>Cabin
+                <select value={form.cabin} onChange={set("cabin")}>
+                  <option>Economy</option>
+                  <option>Flexible</option>
+                </select>
+              </label>
+            )}
           </div>
           {kind === "ticket" && (
             <label>

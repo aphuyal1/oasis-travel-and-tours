@@ -4,6 +4,7 @@
   "visibility": "public",
   "entitiesDir": "./entities",
   "authDir": "./auth",
+  "functionsDir": "./functions",
   "site": {
     "installCommand": "npm install",
     "buildCommand": "npm run build",

@@ -5,8 +5,12 @@
   "properties": {
     "kind": {
       "type": "string",
-      "enum": ["ticket", "journey", "contact"],
+      "enum": ["ticket", "domestic_ticket", "journey", "contact"],
       "description": "Request type"
+    },
+    "flight_snapshot": {
+      "type": "string",
+      "description": "Selected domestic flight summary from the fare search"
     },
     "name": { "type": "string" },
     "email": { "type": "string" },

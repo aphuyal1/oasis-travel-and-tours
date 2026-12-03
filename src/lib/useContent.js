@@ -8,6 +8,7 @@ import {
   starterGoogleReviews,
   starterReviewVideos,
 } from "@/data/library";
+import { starterAirports } from "@/data/domestic";
 
 async function readPublished(entityName, fallback) {
   if (!import.meta.env.VITE_BASE44_APP_ID) return fallback;
@@ -123,6 +124,21 @@ export function useReviewVideos() {
     readPublished("ReviewVideo", starterReviewVideos).then((rows) => {
       if (!live) return;
       setItems([...rows].sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99)));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return items;
+}
+
+export function useDomesticAirports() {
+  const [items, setItems] = useState(starterAirports);
+  useEffect(() => {
+    let live = true;
+    readPublished("DomesticAirport", starterAirports).then((rows) => {
+      if (!live) return;
+      setItems([...rows].sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99) || a.city.localeCompare(b.city)));
     });
     return () => {
       live = false;

@@ -1,0 +1,25 @@
+{
+  "name": "DomesticAirport",
+  "type": "object",
+  "description": "Nepal domestic airport used for on-site flight search",
+  "properties": {
+    "code": { "type": "string", "description": "IATA-style code, e.g. KTM" },
+    "city": { "type": "string" },
+    "name": { "type": "string", "description": "Airport name" },
+    "region": { "type": "string", "description": "Hill, Terai, Mountain, etc." },
+    "published": { "type": "boolean", "default": true },
+    "sort_order": { "type": "number", "default": 1 }
+  },
+  "required": ["code", "city", "name"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {
+      "$or": [
+        { "data.published": true },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

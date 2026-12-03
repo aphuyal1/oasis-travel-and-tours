@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import InquiryForm from "@/components/InquiryForm";
 
 export default function Tickets() {
@@ -8,6 +9,9 @@ export default function Tickets() {
         <h1>A fare you can actually use.</h1>
         <p>
           The Kathmandu desk issues tickets for routes around the world: simple returns, student travel, family groups, and multi-city trips that continue through Thailand, Malaysia, Singapore, Dubai, or farther. You receive the baggage, the change penalty, and the connection time before anyone takes payment.
+        </p>
+        <p style={{ marginTop: 16 }}>
+          <Link className="btn" to="/tickets/nepal">Search Nepal domestic flights</Link>
         </p>
       </header>
       <section className="detail">

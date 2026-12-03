@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Shell from "@/components/Shell";
 import Home from "@/pages/Home";
 import Tickets from "@/pages/Tickets";
+import DomesticTickets from "@/pages/DomesticTickets";
 import Journeys from "@/pages/Journeys";
 import JourneyDetail from "@/pages/JourneyDetail";
 import Journal from "@/pages/Journal";
@@ -18,6 +19,7 @@ export default function App() {
         <Route element={<Shell />}>
           <Route path="/" element={<Home />} />
           <Route path="/tickets" element={<Tickets />} />
+          <Route path="/tickets/nepal" element={<DomesticTickets />} />
           <Route path="/journeys" element={<Journeys />} />
           <Route path="/journeys/:slug" element={<JourneyDetail />} />
           <Route path="/journal" element={<Journal />} />
