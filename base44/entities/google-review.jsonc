@@ -1,0 +1,32 @@
+{
+  "name": "GoogleReview",
+  "type": "object",
+  "description": "Customer reviews shown from the Google Business page",
+  "properties": {
+    "author_name": { "type": "string", "description": "Reviewer name as shown on Google" },
+    "rating": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 5,
+      "description": "Star rating from 1 to 5"
+    },
+    "review_text": { "type": "string", "description": "Review body copied from Google" },
+    "review_date": { "type": "string", "description": "Date label, for example March 2026" },
+    "google_url": { "type": "string", "description": "Optional link to the original Google review" },
+    "sort_order": { "type": "integer", "default": 1 },
+    "published": { "type": "boolean", "default": true }
+  },
+  "required": ["author_name", "rating", "review_text"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {
+      "$or": [
+        { "data.published": true },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

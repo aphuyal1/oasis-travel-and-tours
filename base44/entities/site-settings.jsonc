@@ -25,6 +25,25 @@
     "ticket_card_text": { "type": "string" },
     "footer_blurb": { "type": "string" },
     "about_intro": { "type": "string" },
+    "facebook_url": { "type": "string", "description": "Facebook page URL" },
+    "instagram_url": { "type": "string", "description": "Instagram profile URL" },
+    "tiktok_url": { "type": "string", "description": "TikTok profile URL" },
+    "google_reviews_url": {
+      "type": "string",
+      "description": "Link to the Google Business reviews page"
+    },
+    "google_maps_embed_url": {
+      "type": "string",
+      "description": "Google Maps embed URL from Share > Embed a map"
+    },
+    "reviews_heading": {
+      "type": "string",
+      "description": "Heading above the reviews section"
+    },
+    "reviews_intro": {
+      "type": "string",
+      "description": "Short intro under the reviews heading"
+    },
     "published": { "type": "boolean", "default": true }
   },
   "required": ["key"],

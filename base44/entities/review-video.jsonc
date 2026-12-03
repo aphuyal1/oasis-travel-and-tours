@@ -1,0 +1,27 @@
+{
+  "name": "ReviewVideo",
+  "type": "object",
+  "description": "YouTube customer review videos managed by admins",
+  "properties": {
+    "title": { "type": "string", "description": "Video title" },
+    "guest_name": { "type": "string", "description": "Customer or traveler name" },
+    "youtube_url": {
+      "type": "string",
+      "description": "Full YouTube link or watch URL"
+    },
+    "sort_order": { "type": "integer", "default": 1 },
+    "published": { "type": "boolean", "default": true }
+  },
+  "required": ["title", "youtube_url"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {
+      "$or": [
+        { "data.published": true },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

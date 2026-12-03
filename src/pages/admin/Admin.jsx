@@ -6,7 +6,9 @@ import {
   leaders as starterLeaders,
   siteDefaults,
   slugify,
+  starterGoogleReviews,
   stories as starterStories,
+  youtubeEmbedId,
 } from "@/data/library";
 
 function stripMeta(record) {
@@ -79,6 +81,8 @@ function Side() {
       </Link>
       <NavLink to="/admin" end>Overview</NavLink>
       <NavLink to="/admin/site">Landing page and logo</NavLink>
+      <NavLink to="/admin/reviews">Google reviews</NavLink>
+      <NavLink to="/admin/videos">YouTube reviews</NavLink>
       <NavLink to="/admin/stories">News and articles</NavLink>
       <NavLink to="/admin/journeys">Journeys and pricing</NavLink>
       <NavLink to="/admin/leaders">Founder and CEO</NavLink>
@@ -157,7 +161,7 @@ function SiteEditor() {
   return (
     <section>
       <h1 style={{ fontSize: 42 }}>Landing page and logo</h1>
-      <p className="muted">Upload the company logo, rewrite the home hero, and keep the address and email current. Changes appear on the public site after save.</p>
+      <p className="muted">Upload the company logo, rewrite the home hero, keep contact details current, and set social and Google Business links.</p>
       {message && <p>{message}</p>}
       <form className="form panel" onSubmit={save} style={{ maxWidth: 820 }}>
         <ImageField label="Logo" value={draft.logo_url} onChange={(logo_url) => setDraft((current) => ({ ...current, logo_url }))} />
@@ -187,8 +191,163 @@ function SiteEditor() {
         <label>Ticket card text<textarea value={draft.ticket_card_text || ""} onChange={set("ticket_card_text")} /></label>
         <label>About page introduction<textarea style={{ minHeight: 140 }} value={draft.about_intro || ""} onChange={set("about_intro")} /></label>
         <label>Footer blurb<textarea value={draft.footer_blurb || ""} onChange={set("footer_blurb")} /></label>
+        <h2 style={{ fontSize: 28, marginTop: 8 }}>Social and Google</h2>
+        <label>Facebook page URL<input value={draft.facebook_url || ""} onChange={set("facebook_url")} placeholder="https://facebook.com/..." /></label>
+        <label>Instagram URL<input value={draft.instagram_url || ""} onChange={set("instagram_url")} placeholder="https://instagram.com/..." /></label>
+        <label>TikTok URL<input value={draft.tiktok_url || ""} onChange={set("tiktok_url")} placeholder="https://tiktok.com/@..." /></label>
+        <label>
+          Google reviews page URL
+          <input value={draft.google_reviews_url || ""} onChange={set("google_reviews_url")} placeholder="https://g.page/... or Google Business reviews link" />
+        </label>
+        <label>
+          Google Maps embed URL
+          <input value={draft.google_maps_embed_url || ""} onChange={set("google_maps_embed_url")} placeholder="Paste only the iframe src from Google Maps Share → Embed" />
+          <span className="muted">In Google Maps, open the business → Share → Embed a map → copy the URL inside src="...".</span>
+        </label>
+        <label>Reviews section heading<input value={draft.reviews_heading || ""} onChange={set("reviews_heading")} /></label>
+        <label>Reviews section intro<textarea value={draft.reviews_intro || ""} onChange={set("reviews_intro")} /></label>
         <button className="btn" type="submit" disabled={saving}>{saving ? "Saving…" : "Save landing page"}</button>
       </form>
+    </section>
+  );
+}
+
+function GoogleReviewEditor() {
+  const blank = { author_name: "", rating: 5, review_text: "", review_date: "", google_url: "", sort_order: 1, published: true };
+  const [rows, setRows] = useState([]);
+  const [draft, setDraft] = useState(blank);
+  const [message, setMessage] = useState("");
+  const load = () => base44.entities.GoogleReview.list("sort_order", 100).then(setRows);
+  useEffect(() => { load(); }, []);
+  const save = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    try {
+      const payload = stripMeta({
+        ...draft,
+        rating: Number(draft.rating) || 5,
+        sort_order: Number(draft.sort_order) || 1,
+        published: Boolean(draft.published),
+      });
+      if (draft.id) await base44.entities.GoogleReview.update(draft.id, payload);
+      else await base44.entities.GoogleReview.create(payload);
+      setDraft(blank);
+      setMessage("Google review saved.");
+      load();
+    } catch (error) {
+      setMessage(error.message || "Could not save review.");
+    }
+  };
+  return (
+    <section>
+      <h1 style={{ fontSize: 42 }}>Google reviews</h1>
+      <p className="muted">
+        Paste reviews from the Google Business page. Set the Google page URL under Landing page and logo so visitors can open the live Google listing.
+      </p>
+      {message && <p>{message}</p>}
+      <div className="editor">
+        <form className="form panel" onSubmit={save}>
+          <label>Reviewer name<input required value={draft.author_name} onChange={(event) => setDraft({ ...draft, author_name: event.target.value })} /></label>
+          <div className="form-row">
+            <label>Stars
+              <select value={draft.rating} onChange={(event) => setDraft({ ...draft, rating: event.target.value })}>
+                {[5, 4, 3, 2, 1].map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </label>
+            <label>Date label<input value={draft.review_date || ""} onChange={(event) => setDraft({ ...draft, review_date: event.target.value })} placeholder="March 2026" /></label>
+          </div>
+          <label>Review text<textarea required style={{ minHeight: 140 }} value={draft.review_text || ""} onChange={(event) => setDraft({ ...draft, review_text: event.target.value })} /></label>
+          <label>Original Google review URL<input value={draft.google_url || ""} onChange={(event) => setDraft({ ...draft, google_url: event.target.value })} /></label>
+          <label>Order<input type="number" value={draft.sort_order} onChange={(event) => setDraft({ ...draft, sort_order: event.target.value })} /></label>
+          <label style={{ textTransform: "none" }}><span><input type="checkbox" checked={Boolean(draft.published)} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} /> Published</span></label>
+          <button className="btn" type="submit">{draft.id ? "Update review" : "Add review"}</button>
+        </form>
+        <div>
+          {rows.map((row) => (
+            <button key={row.id} type="button" className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} onClick={() => setDraft(row)}>
+              <span className="pill">{row.rating}★</span> <span className="pill">{row.published ? "Live" : "Draft"}</span>
+              <strong style={{ display: "block", marginTop: 6 }}>{row.author_name}</strong>
+              <span className="muted">{row.review_text?.slice(0, 120)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {draft.id ? (
+        <button className="btn ghost small" type="button" style={{ marginTop: 12 }} onClick={async () => {
+          await base44.entities.GoogleReview.delete(draft.id);
+          setDraft(blank);
+          load();
+        }}>Delete review</button>
+      ) : null}
+    </section>
+  );
+}
+
+function ReviewVideoEditor() {
+  const blank = { title: "", guest_name: "", youtube_url: "", sort_order: 1, published: true };
+  const [rows, setRows] = useState([]);
+  const [draft, setDraft] = useState(blank);
+  const [message, setMessage] = useState("");
+  const load = () => base44.entities.ReviewVideo.list("sort_order", 100).then(setRows);
+  useEffect(() => { load(); }, []);
+  const save = async (event) => {
+    event.preventDefault();
+    setMessage("");
+    if (!youtubeEmbedId(draft.youtube_url)) {
+      setMessage("Paste a valid YouTube watch, share, shorts, or embed link.");
+      return;
+    }
+    try {
+      const payload = stripMeta({
+        ...draft,
+        sort_order: Number(draft.sort_order) || 1,
+        published: Boolean(draft.published),
+      });
+      if (draft.id) await base44.entities.ReviewVideo.update(draft.id, payload);
+      else await base44.entities.ReviewVideo.create(payload);
+      setDraft(blank);
+      setMessage("YouTube review video saved.");
+      load();
+    } catch (error) {
+      setMessage(error.message || "Could not save video.");
+    }
+  };
+  return (
+    <section>
+      <h1 style={{ fontSize: 42 }}>YouTube reviews</h1>
+      <p className="muted">Add customer review videos from YouTube. They appear in the reviews section near the bottom of every public page.</p>
+      {message && <p>{message}</p>}
+      <div className="editor">
+        <form className="form panel" onSubmit={save}>
+          <label>Title<input required value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
+          <label>Traveler name<input value={draft.guest_name || ""} onChange={(event) => setDraft({ ...draft, guest_name: event.target.value })} /></label>
+          <label>YouTube URL<input required value={draft.youtube_url || ""} onChange={(event) => setDraft({ ...draft, youtube_url: event.target.value })} placeholder="https://www.youtube.com/watch?v=..." /></label>
+          {youtubeEmbedId(draft.youtube_url) ? (
+            <div className="video-frame" style={{ marginTop: 8 }}>
+              <iframe title="Preview" src={`https://www.youtube.com/embed/${youtubeEmbedId(draft.youtube_url)}`} allowFullScreen />
+            </div>
+          ) : null}
+          <label>Order<input type="number" value={draft.sort_order} onChange={(event) => setDraft({ ...draft, sort_order: event.target.value })} /></label>
+          <label style={{ textTransform: "none" }}><span><input type="checkbox" checked={Boolean(draft.published)} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} /> Published</span></label>
+          <button className="btn" type="submit">{draft.id ? "Update video" : "Add video"}</button>
+        </form>
+        <div>
+          {rows.map((row) => (
+            <button key={row.id} type="button" className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} onClick={() => setDraft(row)}>
+              <span className="pill">{row.published ? "Live" : "Draft"}</span>
+              <strong style={{ display: "block", marginTop: 6 }}>{row.title}</strong>
+              <span className="muted">{row.guest_name || row.youtube_url}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      {draft.id ? (
+        <button className="btn ghost small" type="button" style={{ marginTop: 12 }} onClick={async () => {
+          await base44.entities.ReviewVideo.delete(draft.id);
+          setDraft(blank);
+          load();
+        }}>Delete video</button>
+      ) : null}
     </section>
   );
 }
@@ -455,27 +614,31 @@ function Overview() {
   const [message, setMessage] = useState("");
   const seed = async () => {
     setMessage("Copying the starter library onto the desk…");
-    const [stories, trips, people, settings] = await Promise.all([
+    const [stories, trips, people, settings, reviews] = await Promise.all([
       base44.entities.Story.list(),
       base44.entities.Journey.list(),
       base44.entities.Leader.list(),
       base44.entities.SiteSettings.filter({ key: "main" }),
+      base44.entities.GoogleReview.list(),
     ]);
     if (!stories.length) await base44.entities.Story.bulkCreate(starterStories);
     if (!trips.length) await base44.entities.Journey.bulkCreate(starterJourneys);
     if (!people.length) await base44.entities.Leader.bulkCreate(starterLeaders);
     if (!settings.length) await base44.entities.SiteSettings.create(siteDefaults);
-    setMessage("Starter landing page, news, articles, journeys, and leadership profiles are ready to edit.");
+    if (!reviews.length) await base44.entities.GoogleReview.bulkCreate(starterGoogleReviews);
+    setMessage("Starter landing page, reviews, news, articles, journeys, and leadership profiles are ready to edit.");
   };
   return (
     <section>
       <h1 style={{ fontSize: 48 }}>Good morning from Kathmandu.</h1>
       <p className="muted">
-        Admins can upload the logo, rewrite the landing page, edit founder and CEO profiles with photographs,
-        publish news and articles, and price each journey in USD or NRs.
+        Admins can upload the logo, rewrite the landing page, manage Google reviews and YouTube traveler videos,
+        edit founder and CEO profiles, publish news and articles, and price each journey in USD or NRs.
       </p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
         <Link className="btn" to="/admin/site">Edit landing page</Link>
+        <Link className="btn ghost" to="/admin/reviews">Google reviews</Link>
+        <Link className="btn ghost" to="/admin/videos">YouTube reviews</Link>
         <Link className="btn ghost" to="/admin/leaders">Edit profiles</Link>
         <Link className="btn ghost" to="/admin/journeys">Edit pricing</Link>
         <button className="btn ghost" type="button" onClick={seed}>Load starter library</button>
@@ -495,6 +658,8 @@ export default function Admin() {
         <Routes>
           <Route index element={<Overview />} />
           <Route path="site" element={<SiteEditor />} />
+          <Route path="reviews" element={<GoogleReviewEditor />} />
+          <Route path="videos" element={<ReviewVideoEditor />} />
           <Route path="stories" element={<StoryEditor />} />
           <Route path="journeys" element={<JourneyEditor />} />
           <Route path="leaders" element={<LeaderEditor />} />

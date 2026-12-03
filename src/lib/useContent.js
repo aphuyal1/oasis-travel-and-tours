@@ -5,6 +5,8 @@ import {
   stories as starterStories,
   leaders as starterLeaders,
   siteDefaults,
+  starterGoogleReviews,
+  starterReviewVideos,
 } from "@/data/library";
 
 async function readPublished(entityName, fallback) {
@@ -97,6 +99,36 @@ export function useSiteSettings() {
   }, []);
 
   return { settings, ready };
+}
+
+export function useGoogleReviews() {
+  const [items, setItems] = useState(starterGoogleReviews);
+  useEffect(() => {
+    let live = true;
+    readPublished("GoogleReview", starterGoogleReviews).then((rows) => {
+      if (!live) return;
+      setItems([...rows].sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99)));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return items;
+}
+
+export function useReviewVideos() {
+  const [items, setItems] = useState(starterReviewVideos);
+  useEffect(() => {
+    let live = true;
+    readPublished("ReviewVideo", starterReviewVideos).then((rows) => {
+      if (!live) return;
+      setItems([...rows].sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99)));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return items;
 }
 
 export async function submitInquiry(payload) {

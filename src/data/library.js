@@ -31,8 +31,48 @@ export const siteDefaults = {
     "A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai. The mountains stay on the itinerary. The fare rules stay in plain language.",
   about_intro:
     "Oasis Travel and Tours is a Kathmandu company. We issue air tickets for journeys around the world, and we sell land packages through Nepal’s valleys, wildlife parks, and pilgrimage sites, plus Thailand, Malaysia, Singapore, and Dubai. The work is personal on purpose: fewer departures, clearer notes, and someone who knows which Lukla flight is worth waiting for.",
+  facebook_url: "",
+  instagram_url: "",
+  tiktok_url: "",
+  google_reviews_url: "",
+  google_maps_embed_url: "",
+  reviews_heading: "What travelers say",
+  reviews_intro:
+    "Google reviews from the Kathmandu desk, plus traveler videos from YouTube. Admins keep this section current.",
   published: true,
 };
+
+export const starterGoogleReviews = [
+  {
+    author_name: "Priya Sharma",
+    rating: 5,
+    review_text:
+      "Clear ticket options from Kathmandu and a trek plan that did not rush the altitude days. The desk answered every message before we flew.",
+    review_date: "October 2025",
+    sort_order: 1,
+    published: true,
+  },
+  {
+    author_name: "Daniel Reed",
+    rating: 5,
+    review_text:
+      "Booked Bangkok and Dubai through Oasis. Hotels matched the flight times, and the fare rules were explained before payment.",
+    review_date: "January 2026",
+    sort_order: 2,
+    published: true,
+  },
+  {
+    author_name: "Anisha Thapa",
+    rating: 5,
+    review_text:
+      "Family trip to Pokhara and Chitwan. Guides were gentle with the children and the office never left us guessing about the next transfer.",
+    review_date: "November 2025",
+    sort_order: 3,
+    published: true,
+  },
+];
+
+export const starterReviewVideos = [];
 
 export const leaders = [
   {
@@ -478,4 +518,30 @@ export function slugify(value) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "")
     .slice(0, 80);
+}
+
+export function youtubeEmbedId(url) {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  try {
+    const parsed = new URL(value);
+    if (parsed.hostname.includes("youtu.be")) {
+      return parsed.pathname.replace("/", "").split("/")[0];
+    }
+    if (parsed.searchParams.get("v")) return parsed.searchParams.get("v");
+    const parts = parsed.pathname.split("/").filter(Boolean);
+    const embedIndex = parts.indexOf("embed");
+    if (embedIndex >= 0 && parts[embedIndex + 1]) return parts[embedIndex + 1];
+    const shortsIndex = parts.indexOf("shorts");
+    if (shortsIndex >= 0 && parts[shortsIndex + 1]) return parts[shortsIndex + 1];
+  } catch {
+    const match = value.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+    return match?.[1] || "";
+  }
+  return "";
+}
+
+export function stars(rating) {
+  const count = Math.max(0, Math.min(5, Number(rating) || 0));
+  return "★".repeat(count) + "☆".repeat(5 - count);
 }

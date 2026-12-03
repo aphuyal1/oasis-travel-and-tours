@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
+import ReviewsSection from "@/components/ReviewsSection";
 import { useSiteSettings } from "@/lib/useContent";
 
 function DefaultMark() {
@@ -47,11 +48,20 @@ export default function Shell() {
         </div>
       </header>
       <Outlet />
+      <ReviewsSection />
       <footer className="site-footer">
         <div className="wrap footer-grid">
           <div>
             <h3>{companyName}</h3>
             <p>{settings.footer_blurb}</p>
+            {(settings.facebook_url || settings.instagram_url || settings.tiktok_url || settings.google_reviews_url) ? (
+              <div className="footer-social">
+                {settings.facebook_url ? <a href={settings.facebook_url} target="_blank" rel="noreferrer">Facebook</a> : null}
+                {settings.instagram_url ? <a href={settings.instagram_url} target="_blank" rel="noreferrer">Instagram</a> : null}
+                {settings.tiktok_url ? <a href={settings.tiktok_url} target="_blank" rel="noreferrer">TikTok</a> : null}
+                {settings.google_reviews_url ? <a href={settings.google_reviews_url} target="_blank" rel="noreferrer">Google</a> : null}
+              </div>
+            ) : null}
           </div>
           <div>
             <h3>Visit</h3>

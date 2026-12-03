@@ -77,6 +77,26 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 560; letter-spacing: -0
   border: 1px solid var(--line);
   margin-top: 6px;
 }
+.reviews-section { padding-bottom: 40px; }
+.social-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
+.social-chip {
+  display: inline-flex; align-items: center; padding: 10px 16px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--white);
+}
+.social-chip:hover { border-color: var(--forest); }
+.google-embed { padding: 0; overflow: hidden; margin-bottom: 22px; }
+.google-embed iframe { width: 100%; height: 360px; border: 0; display: block; }
+.review-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.review-card p { color: var(--ink-soft); min-height: 96px; }
+.review-card footer { display: grid; gap: 2px; margin-top: 12px; font-size: 14px; }
+.review-card footer a { color: var(--clay); }
+.stars { color: var(--gold); letter-spacing: 0.08em; margin-bottom: 8px; }
+.video-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.video-card { padding: 12px; display: grid; gap: 12px; }
+.video-frame { position: relative; padding-top: 56.25%; border-radius: 14px; overflow: hidden; background: #111; }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.footer-social { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+.footer-social a { text-decoration: underline; text-underline-offset: 3px; }
 .brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: -0.03em; line-height: 1; }
 .brand-name small { display: block; margin-top: 3px; font-family: var(--sans); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); font-weight: 520; }
 .nav { display: flex; align-items: center; gap: 22px; }
@@ -216,7 +236,8 @@ textarea { min-height: 120px; resize: vertical; }
 @media (max-width: 980px) {
   .hero, .split, .detail, .footer-grid, .editor, .admin-shell { grid-template-columns: 1fr; }
   .hero-note { display: grid; grid-template-columns: 1fr; gap: 14px; }
-  .cards, .band, .portrait-row, .form-row { grid-template-columns: 1fr; }
+  .cards, .band, .portrait-row, .form-row, .review-cards, .video-grid { grid-template-columns: 1fr; }
+  .google-embed iframe { height: 280px; }
   .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: 220px 220px 220px; }
   .mosaic a:first-child { grid-row: auto; grid-column: 1 / span 2; height: 280px; }
   .hero-frame img, .detail img.cover { height: 360px; }
