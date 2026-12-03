@@ -48,8 +48,8 @@ export default function AdminLoginWindow({
             ) : (
               <span className="admin-login-mark" aria-hidden="true">
                 <svg viewBox="0 0 64 64">
-                  <path d="M8 46 L24 24 L32 34 L42 16 L56 46 Z" fill="#e6d3a4" />
-                  <circle cx="48" cy="15" r="4" fill="#f8f4ec" />
+                  <circle cx="32" cy="32" r="28" fill="none" stroke="#1f93d2" strokeWidth="5" />
+                  <path d="M14 40c8-2 14-14 22-20 6 8 10 14 16 18-8 2-16 4-24 4-6 0-10-1-14-2z" fill="#7fbf2e" />
                 </svg>
               </span>
             )}

@@ -6,8 +6,9 @@ import { useSiteSettings } from "@/lib/useContent";
 function DefaultMark() {
   return (
     <svg className="mark" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M8 46 L24 24 L32 34 L42 16 L56 46 Z" fill="#e6d3a4" />
-      <circle cx="48" cy="15" r="4" fill="#f8f4ec" />
+      <circle cx="32" cy="32" r="28" fill="none" stroke="#1f93d2" strokeWidth="5" />
+      <path d="M14 40c8-2 14-14 22-20 6 8 10 14 16 18-8 2-16 4-24 4-6 0-10-1-14-2z" fill="#7fbf2e" />
+      <path d="M18 42c6 0 12 1 18 1s10 0 14-1c-3 4-10 7-18 7s-13-3-14-7z" fill="#1f93d2" />
     </svg>
   );
 }
@@ -17,21 +18,22 @@ export default function Shell() {
   const { settings } = useSiteSettings();
   const close = () => setOpen(false);
   const shortName = settings.short_name || "Oasis";
-  const companyName = settings.company_name || "Oasis Travel and Tours";
+  const companyName = settings.company_name || "Oasis Holidays Travels & Tours";
+  const logo = settings.logo_url || "/logo.jpg";
 
   return (
     <>
       <header className="site-header">
         <div className="wrap header-inner">
-          <Link to="/" className="brand" onClick={close}>
-            {settings.logo_url ? (
-              <img className="mark mark-image" src={settings.logo_url} alt="" />
+          <Link to="/" className="brand" onClick={close} aria-label={companyName}>
+            {logo ? (
+              <img className="mark mark-image" src={logo} alt={companyName} />
             ) : (
               <DefaultMark />
             )}
             <span className="brand-name">
               {shortName}
-              <small>{companyName.replace(shortName, "").trim() || "Travel and Tours"}</small>
+              <small>Holidays Travels & Tours</small>
             </span>
           </Link>
           <button className="nav-toggle" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
@@ -52,6 +54,7 @@ export default function Shell() {
       <footer className="site-footer">
         <div className="wrap footer-grid">
           <div>
+            <img className="footer-logo" src={logo} alt={companyName} />
             <h3>{companyName}</h3>
             <p>{settings.footer_blurb}</p>
             {(settings.facebook_url || settings.instagram_url || settings.tiktok_url || settings.google_reviews_url) ? (

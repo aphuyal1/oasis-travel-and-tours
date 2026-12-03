@@ -1,5 +1,5 @@
 export const company = {
-  name: "Oasis Travel and Tours",
+  name: "Oasis Holidays Travels & Tours",
   short: "Oasis",
   city: "Kathmandu",
   country: "Nepal",
@@ -13,7 +13,7 @@ export const siteDefaults = {
   key: "main",
   company_name: company.name,
   short_name: company.short,
-  logo_url: "",
+  logo_url: "/logo.jpg",
   city: company.city,
   country: company.country,
   email: company.email,
@@ -23,14 +23,14 @@ export const siteDefaults = {
   hero_eyebrow: "Kathmandu · Nepal",
   hero_title: "Tickets for the world. *Journeys* with room to breathe.",
   hero_lede:
-    "Oasis Travel and Tours writes air tickets from Nepal to anywhere the route makes sense, and designs slower trips through the Himalaya, Thailand, Malaysia, Singapore, and Dubai.",
+    "Oasis Holidays Travels & Tours writes air tickets from Nepal to anywhere the route makes sense, and designs slower trips through the Himalaya, Thailand, Malaysia, Singapore, and Dubai.",
   hero_image_url: "/places/hero.jpg",
   ticket_card_title: "Anywhere, explained.",
   ticket_card_text: "Fares with the baggage, the change rule, and a person who answers.",
   footer_blurb:
     "A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai. The mountains stay on the itinerary. The fare rules stay in plain language.",
   about_intro:
-    "Oasis Travel and Tours is a Kathmandu company. We issue air tickets for journeys around the world, and we sell land packages through Nepal’s valleys, wildlife parks, and pilgrimage sites, plus Thailand, Malaysia, Singapore, and Dubai. The work is personal on purpose: fewer departures, clearer notes, and someone who knows which Lukla flight is worth waiting for.",
+    "Oasis Holidays Travels & Tours is a Kathmandu company. We issue air tickets for journeys around the world, and we sell land packages through Nepal’s valleys, wildlife parks, and pilgrimage sites, plus Thailand, Malaysia, Singapore, and Dubai. The work is personal on purpose: fewer departures, clearer notes, and someone who knows which Lukla flight is worth waiting for.",
   facebook_url: "",
   instagram_url: "",
   tiktok_url: "",
