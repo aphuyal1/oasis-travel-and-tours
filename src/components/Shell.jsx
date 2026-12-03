@@ -78,7 +78,8 @@ export default function Shell() {
             <ul>
               <li><Link to="/tickets">International flights</Link></li>
               <li><Link to="/tickets/nepal">Nepal domestic + QR pay</Link></li>
-              <li><Link to="/cars">Sajilo Rental cars</Link></li>
+              <li><a href="https://sajilorental.com/" target="_blank" rel="noreferrer">Sajilo Rental</a></li>
+              <li><Link to="/cars">Car rental partner</Link></li>
               <li><Link to="/journeys">Tour packages</Link></li>
               <li><Link to="/journal">News and articles</Link></li>
               <li><Link to="/about">Founder and chief executive</Link></li>

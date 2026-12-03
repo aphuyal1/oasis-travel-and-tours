@@ -71,7 +71,12 @@ export default function Home() {
             <p className="lede" style={{ marginTop: 12 }}>{sajiloRental.tagline}</p>
             <p className="muted">{sajiloRental.blurb}</p>
             <p className="muted" style={{ marginTop: 10 }}>{sajiloRental.coverage}</p>
-            <Link className="btn" to="/cars" style={{ marginTop: 18 }}>Browse Sajilo Rental vehicles</Link>
+            <div className="car-page-actions" style={{ marginTop: 18 }}>
+              <a className="btn car-page-cta" href={sajiloRental.url} target="_blank" rel="noreferrer">
+                Visit Sajilo Rental
+              </a>
+              <Link className="btn ghost" to="/cars">Partner page</Link>
+            </div>
           </div>
           <div className="car-grid">
             {sajiloRental.vehicles.map((vehicle) => (

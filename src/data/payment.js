@@ -11,14 +11,15 @@ export const bankPayment = {
 
 export const sajiloRental = {
   partner: "Sajilo Rental",
+  url: "https://sajilorental.com/",
   tagline: "Cars, jeeps, and vans across Nepal — with or without a driver.",
   blurb:
-    "Oasis partners with Sajilo Rental for airport transfers, city runs, mountain roads, and multi-day hire anywhere in Nepal. Choose self-drive or a professional driver; the Kathmandu desk helps match the vehicle to your itinerary.",
+    "Oasis partners with Sajilo Rental for airport transfers, city runs, mountain roads, and multi-day hire anywhere in Nepal. Browse their full fleet and book on the Sajilo Rental website.",
   vehicles: [
-    { name: "Sedan / hatchback", note: "Kathmandu, Pokhara, and city transfers", with_driver: true, self_drive: true },
-    { name: "SUV / jeep", note: "Hill roads, Chitwan, and family trips", with_driver: true, self_drive: true },
-    { name: "Hiace / van", note: "Groups, airport meet-and-greet, trek drop-offs", with_driver: true, self_drive: false },
-    { name: "Luxury / premium", note: "Corporate guests and special occasions", with_driver: true, self_drive: false },
+    { name: "Sedan / hatchback", note: "City transfers and everyday travel", with_driver: true, self_drive: true },
+    { name: "SUV / jeep", note: "Hill roads and family trips", with_driver: true, self_drive: true },
+    { name: "Hiace / van", note: "Groups and trek drop-offs", with_driver: true, self_drive: false },
+    { name: "Luxury / premium", note: "Corporate and special occasions", with_driver: true, self_drive: false },
   ],
-  coverage: "Kathmandu Valley, Pokhara, Chitwan, Lumbini, border towns, and custom Nepal-wide routes.",
+  coverage: "Kathmandu Valley, Pokhara, Chitwan, Lumbini, and Nepal-wide routes.",
 };
