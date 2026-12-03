@@ -380,6 +380,29 @@ h1, h2, h3, h4 { font-family: var(--serif); font-weight: 560; letter-spacing: -0
   margin-top: 4px;
 }
 .flight-search-btn:hover { background: #be123c; }
+.flight-intl-note {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.flight-intl-form .panel {
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.flight-intl-form .panel h2 { font-size: 28px; }
+.domestic-only-panel .flight-mode-tabs {
+  grid-template-columns: 1fr;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 14px;
+}
+.domestic-only-panel .flight-mode-tabs .on {
+  background: var(--forest);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(31, 147, 210, 0.35);
+}
 .linkish-add {
   border: 0;
   background: transparent;

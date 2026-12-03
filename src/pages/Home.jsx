@@ -31,9 +31,9 @@ export default function Home() {
             </h1>
             <p className="lede">{settings.hero_lede}</p>
             <div className="hero-note">
-              <div><strong>International</strong>Form + customer details to the desk</div>
-              <div><strong>Domestic</strong>Live fares when airline APIs connect</div>
-              <div><strong>Pay by QR</strong>Siddhartha Bank for Nepal flights</div>
+              <div><strong>International</strong>Inquiry form only → admin portal</div>
+              <div><strong>Domestic</strong>Search Nepal cities only</div>
+              <div><strong>Pay by QR</strong>After you select a domestic fare</div>
             </div>
           </div>
           <FlightSearchPanel defaultMode="international" />
@@ -44,20 +44,20 @@ export default function Home() {
         <div className="wrap">
           <div className="section-head">
             <h2>Two ways to book a flight.</h2>
-            <p>International requests go to the Kathmandu desk with your details. Domestic search shows fares now, and live airline pricing when API keys are added.</p>
+            <p>International is a customer form that creates an admin inquiry. Domestic is a Nepal-only fare search with QR payment after you select a flight.</p>
           </div>
           <div className="ticket-lanes">
             <article className="ticket-lane">
               <span className="eyebrow">International</span>
-              <h3>Send the cities. We reply with honest options.</h3>
-              <p>One-way, round trip, or multi-city. Leave your name, contacts, and dates — the desk quotes baggage and change rules before anyone pays.</p>
-              <Link className="btn" to="/tickets">International booking form</Link>
+              <h3>No search — just the inquiry form.</h3>
+              <p>Name, contacts, cities, and dates go to Admin → Inquiries. The desk quotes back before anyone pays.</p>
+              <Link className="btn" to="/tickets">Open international form</Link>
             </article>
             <article className="ticket-lane">
               <span className="eyebrow">Domestic Nepal</span>
-              <h3>Search, select, then pay by QR.</h3>
-              <p>Pick a Nepal sector, choose a fare, scan the Siddhartha Bank QR, and send your booking details so the desk can issue the ticket.</p>
-              <Link className="btn gold" to="/tickets/nepal">Book a Nepal flight</Link>
+              <h3>Search Nepal airports only.</h3>
+              <p>Kathmandu, Pokhara, Lukla, and other Nepal cities. Select a fare, pay by Siddhartha QR, then confirm details.</p>
+              <Link className="btn gold" to="/tickets/nepal">Search Nepal flights</Link>
             </article>
           </div>
         </div>

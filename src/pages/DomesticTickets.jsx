@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import DomesticPayment from "@/components/DomesticPayment";
-import FlightSearchPanel from "@/components/FlightSearchPanel";
 import InquiryForm from "@/components/InquiryForm";
 import { formatNpr, starterAirports } from "@/data/domestic";
 import { useDomesticAirports } from "@/lib/useContent";
@@ -21,6 +20,8 @@ export default function DomesticTickets() {
   const [destination, setDestination] = useState(params.get("destination") || "PKR");
   const [date, setDate] = useState(params.get("date") || tomorrow());
   const [passengers, setPassengers] = useState(params.get("passengers") || "1");
+  const [trip, setTrip] = useState(params.get("trip") || "oneway");
+  const [returnDate, setReturnDate] = useState(params.get("return_date") || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -57,10 +58,14 @@ export default function DomesticTickets() {
     const nextDestination = params.get("destination");
     const nextDate = params.get("date");
     const nextPassengers = params.get("passengers");
+    const nextTrip = params.get("trip");
+    const nextReturn = params.get("return_date");
     if (nextOrigin) setOrigin(nextOrigin);
     if (nextDestination) setDestination(nextDestination);
     if (nextDate) setDate(nextDate);
     if (nextPassengers) setPassengers(nextPassengers);
+    if (nextTrip) setTrip(nextTrip);
+    if (nextReturn) setReturnDate(nextReturn);
     if (params.get("autosearch") === "1" && nextOrigin && nextDestination && nextDate) {
       runSearch({
         origin: nextOrigin,
@@ -98,53 +103,80 @@ export default function DomesticTickets() {
     <main style={{ paddingBottom: 72 }}>
       <header className="wrap page-hero">
         <p className="eyebrow">Nepal domestic flights</p>
-        <h1>Search, select, pay by QR, then send your details.</h1>
+        <h1>Search Nepal cities only, then pay by QR.</h1>
         <p>
-          Live airline pricing appears when API keys are connected in admin. Desk rates stay available in the meantime.
-          After you choose a flight, pay via Siddhartha Bank QR and confirm the booking below.
+          From and To lists are Nepal airports only (Kathmandu, Pokhara, Lukla, and the rest of the domestic network).
+          Select a fare, pay via Siddhartha Bank QR, then send booking details to the desk.
         </p>
         <p style={{ marginTop: 14 }}>
-          <Link className="btn ghost small" to="/tickets">International flights</Link>
+          <Link className="btn ghost small" to="/tickets">International inquiry form</Link>
         </p>
       </header>
 
-      <section className="wrap" style={{ marginBottom: 28 }}>
-        <FlightSearchPanel defaultMode="domestic" compact />
+      <section className="wrap">
+        <div className="flight-panel compact domestic-only-panel">
+          <div className="flight-mode-tabs" aria-hidden="true">
+            <div className="on" style={{ borderRadius: 999, padding: "12px 14px" }}>
+              <strong>Domestic Flights</strong>
+              <span style={{ display: "block", marginTop: 2, fontSize: 11, color: "rgba(255,255,255,0.82)" }}>Nepal cities only</span>
+            </div>
+          </div>
+          <form className="flight-search-form" onSubmit={onSearch}>
+            <div className="trip-radios">
+              {[
+                ["oneway", "One Way"],
+                ["roundtrip", "Round Trip"],
+              ].map(([value, label]) => (
+                <label key={value} className={trip === value ? "on" : ""}>
+                  <input type="radio" name="trip" value={value} checked={trip === value} onChange={() => setTrip(value)} />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <div className="flight-fields-row">
+              <label className="float-field">
+                <span>From</span>
+                <select required value={origin} onChange={(event) => setOrigin(event.target.value)}>
+                  {airportList.map((airport) => (
+                    <option key={airport.code} value={airport.code}>
+                      {airport.city} ({airport.code}) — Nepal
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="float-field">
+                <span>To</span>
+                <select required value={destination} onChange={(event) => setDestination(event.target.value)}>
+                  {airportList.map((airport) => (
+                    <option key={airport.code} value={airport.code}>
+                      {airport.city} ({airport.code}) — Nepal
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label className="float-field">
+              <span>Departure Date</span>
+              <input required type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+            </label>
+            {trip === "roundtrip" ? (
+              <label className="float-field">
+                <span>Return Date</span>
+                <input type="date" value={returnDate} onChange={(event) => setReturnDate(event.target.value)} />
+              </label>
+            ) : null}
+            <label className="float-field">
+              <span>Passengers</span>
+              <input required type="number" min="1" max="9" value={passengers} onChange={(event) => setPassengers(event.target.value)} />
+            </label>
+            <button className="btn flight-search-btn" type="submit" disabled={loading}>
+              {loading ? "Checking airlines…" : "Search Nepal Flights"}
+            </button>
+          </form>
+        </div>
       </section>
 
-      <section className="wrap domestic-search panel">
-        <form className="form" onSubmit={onSearch}>
-          <div className="form-row">
-            <label>From
-              <select required value={origin} onChange={(event) => setOrigin(event.target.value)}>
-                {airportList.map((airport) => (
-                  <option key={airport.code} value={airport.code}>
-                    {airport.city} ({airport.code})
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>To
-              <select required value={destination} onChange={(event) => setDestination(event.target.value)}>
-                {airportList.map((airport) => (
-                  <option key={airport.code} value={airport.code}>
-                    {airport.city} ({airport.code})
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="form-row">
-            <label>Date<input required type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
-            <label>Travelers<input required type="number" min="1" max="9" value={passengers} onChange={(event) => setPassengers(event.target.value)} /></label>
-          </div>
-          <button className="btn" type="submit" disabled={loading}>
-            {loading ? "Checking airlines…" : "Search Nepal flights"}
-          </button>
-        </form>
-      </section>
-
-      <div className="wrap">
+      <div className="wrap" style={{ marginTop: 16 }}>
         {error ? <p className="muted" style={{ color: "var(--clay)" }}>{error}</p> : null}
       </div>
 
@@ -173,7 +205,7 @@ export default function DomesticTickets() {
               </article>
             ))}
             {!result.fares?.length ? (
-              <p className="muted">No fares for that sector yet. Ask the desk below, or add airline API keys / desk rates in admin.</p>
+              <p className="muted">No fares for that Nepal sector yet. Ask the desk below, or add airline API keys / desk rates in admin.</p>
             ) : null}
           </div>
         </section>
@@ -200,10 +232,9 @@ export default function DomesticTickets() {
             {selected ? (showForm ? "Confirm after payment" : "Next: pay, then confirm") : "Need help from the desk?"}
           </h2>
           <ul className="checklist">
-            <li>Select a fare to open the colorful QR payment panel.</li>
-            <li>Pay via Siddhartha Bank, then send names and contacts.</li>
-            <li>Include your payment screenshot note so the desk can match the booking.</li>
-            <li>Airline API keys will replace desk rates with live prices when connected.</li>
+            <li>Only Nepal domestic airports appear in From / To.</li>
+            <li>Select a fare, pay via Siddhartha QR, then confirm names.</li>
+            <li>Inquiries also show in Admin → Inquiries.</li>
           </ul>
         </div>
         {(showForm || !selected) ? (
@@ -212,7 +243,7 @@ export default function DomesticTickets() {
             title={selected ? "Booking details after QR payment" : "Ask for a Nepal domestic ticket"}
             intro={selected
               ? "Tell us you paid via Siddhartha QR (and paste the reference if you have one). The desk rechecks the fare before issuing."
-              : "Tell us the sector and date if the search did not show a fare you need."}
+              : "Tell us the Nepal sector and date if the search did not show a fare you need."}
             origin={origin}
             destination={destination}
             departDate={date}

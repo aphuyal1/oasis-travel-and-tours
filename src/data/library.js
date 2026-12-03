@@ -23,10 +23,10 @@ export const siteDefaults = {
   hero_eyebrow: "Kathmandu · Nepal",
   hero_title: "Book *international* and *Nepal* flights first.",
   hero_lede:
-    "Search international routes for a desk quote, or Nepal domestic flights for fares and Siddhartha Bank QR payment. Then add Sajilo Rental cars and tour packages when the trip needs them.",
+    "International: send an inquiry form to the Kathmandu desk (no flight search). Domestic: search Nepal cities only, then pay by Siddhartha Bank QR. Cars and tour packages follow when you need them.",
   hero_image_url: "/places/hero.jpg",
   ticket_card_title: "Flights first.",
-  ticket_card_text: "International form for the desk. Domestic search with QR pay when you select a fare.",
+  ticket_card_text: "International inquiry form for admin. Domestic Nepal-city search with QR pay.",
   footer_blurb:
     "A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai. The mountains stay on the itinerary. The fare rules stay in plain language.",
   about_intro:
