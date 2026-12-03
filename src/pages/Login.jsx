@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import AdminLoginWindow from "@/components/AdminLoginWindow";
 import { base44 } from "@/api/base44Client";
 
 function nextDestination(searchParams) {
@@ -20,25 +21,25 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const destination = useMemo(() => nextDestination(searchParams), [searchParams]);
   const [error, setError] = useState("");
-  const [checking, setChecking] = useState(true);
+  const [status, setStatus] = useState("loading");
 
   useEffect(() => {
     let live = true;
     base44.auth.me()
       .then((user) => {
         if (!live || !user) {
-          setChecking(false);
+          setStatus("ready");
           return;
         }
         if (user.role !== "admin") {
-          setError("Signed in, but this Google account is not an admin. Ask the owner to invite this email as admin.");
-          setChecking(false);
+          setError("This Google account can open the site, but it is not an admin.");
+          setStatus("forbidden");
           return;
         }
         navigate(destination, { replace: true });
       })
       .catch(() => {
-        if (live) setChecking(false);
+        if (live) setStatus("ready");
       });
     return () => {
       live = false;
@@ -46,34 +47,11 @@ export default function Login() {
   }, [destination, navigate]);
 
   return (
-    <div className="login-gate">
-      <div className="panel login-card">
-        <p className="eyebrow">Editor desk</p>
-        <h1 style={{ fontSize: 44, margin: "8px 0 12px" }}>Sign in to Oasis</h1>
-        <p className="muted">
-          Admin access uses Google only. Sign in with an invited admin Google account.
-        </p>
-
-        {checking ? (
-          <p>Checking your session…</p>
-        ) : (
-          <div style={{ display: "grid", gap: 10, margin: "18px 0" }}>
-            <button
-              className="btn"
-              type="button"
-              onClick={() => base44.auth.loginWithProvider("google", destination)}
-            >
-              Continue with Google
-            </button>
-          </div>
-        )}
-
-        {error && <p style={{ marginTop: 14, color: "var(--clay)" }}>{error}</p>}
-
-        <p style={{ marginTop: 18 }}>
-          <Link to="/">Return to the site</Link>
-        </p>
-      </div>
-    </div>
+    <AdminLoginWindow
+      status={status}
+      error={error}
+      destination={destination}
+      onGoogle={() => base44.auth.loginWithProvider("google", destination)}
+    />
   );
 }

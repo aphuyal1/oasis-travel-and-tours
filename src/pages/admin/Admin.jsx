@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useNavigate } from "react-router-dom";
+import AdminLoginWindow from "@/components/AdminLoginWindow";
 import { base44 } from "@/api/base44Client";
 import {
   journeys as starterJourneys,
@@ -49,30 +50,18 @@ function useAdmin() {
 }
 
 function Gate({ phase }) {
+  const status =
+    phase === "loading" ? "loading"
+      : phase === "offline" ? "offline"
+        : phase === "forbidden" ? "forbidden"
+          : "signedout";
+
   return (
-    <div className="login-gate">
-      <div className="panel login-card">
-        <p className="eyebrow">Editor desk</p>
-        <h1 style={{ fontSize: 48, margin: "8px 0 12px" }}>Oasis newsroom</h1>
-        {phase === "loading" && <p>Checking the desk key…</p>}
-        {phase === "offline" && (
-          <p>The editor sign-in opens after this site is connected to Base44. The public pages already carry the starter news, articles, journeys, and portraits.</p>
-        )}
-        {phase === "signedout" && (
-          <>
-            <p>Sign in with an Oasis admin account to edit the landing page, logo, profiles, news, articles, and journeys.</p>
-            <Link className="btn" to="/login?from_url=/admin">Sign in</Link>
-          </>
-        )}
-        {phase === "forbidden" && (
-          <>
-            <p>This account can read the site, but only an admin can publish.</p>
-            <button className="btn ghost" type="button" onClick={() => base44.auth.logout("/login?from_url=/admin")}>Sign out and try another account</button>
-          </>
-        )}
-        <p style={{ marginTop: 18 }}><Link to="/">Return to the site</Link></p>
-      </div>
-    </div>
+    <AdminLoginWindow
+      status={status}
+      destination="/admin"
+      onGoogle={() => base44.auth.loginWithProvider("google", "/admin")}
+    />
   );
 }
 
