@@ -1,0 +1,32 @@
+{
+  "name": "Story",
+  "type": "object",
+  "description": "News item or travel article",
+  "properties": {
+    "title": { "type": "string", "description": "Headline" },
+    "slug": { "type": "string", "description": "URL slug" },
+    "kind": {
+      "type": "string",
+      "enum": ["news", "article"],
+      "default": "news",
+      "description": "News or a longer article"
+    },
+    "summary": { "type": "string", "description": "Deck / summary" },
+    "body": { "type": "string", "description": "Full text, paragraphs separated by a blank line" },
+    "image_url": { "type": "string", "description": "Cover image" },
+    "author": { "type": "string", "description": "Byline" },
+    "published": { "type": "boolean", "default": false }
+  },
+  "required": ["title", "slug", "kind"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {
+      "$or": [
+        { "data.published": true },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

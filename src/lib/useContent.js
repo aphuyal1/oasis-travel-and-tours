@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { journeys as starterJourneys, stories as starterStories, leaders as starterLeaders } from "@/data/library";
+
+async function readPublished(entityName, fallback) {
+  if (!import.meta.env.VITE_BASE44_APP_ID) return fallback;
+  try {
+    const rows = await base44.entities[entityName].filter({ published: true }, "-created_date", 100);
+    if (Array.isArray(rows) && rows.length) return rows;
+  } catch (error) {
+    console.warn(`Using the starter ${entityName} library`, error);
+  }
+  return fallback;
+}
+
+export function useJourneys() {
+  const [items, setItems] = useState(starterJourneys);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    readPublished("Journey", starterJourneys).then((rows) => {
+      if (!live) return;
+      const sorted = [...rows].sort((a, b) => Number(b.featured) - Number(a.featured) || a.title.localeCompare(b.title));
+      setItems(sorted);
+      setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return { items, ready };
+}
+
+export function useStories() {
+  const [items, setItems] = useState(starterStories);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    readPublished("Story", starterStories).then((rows) => {
+      if (!live) return;
+      setItems(rows);
+      setReady(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return { items, ready };
+}
+
+export function useLeaders() {
+  const [items, setItems] = useState(starterLeaders);
+  useEffect(() => {
+    let live = true;
+    readPublished("Leader", starterLeaders).then((rows) => {
+      if (!live) return;
+      setItems([...rows].sort((a, b) => (a.sort_order || 99) - (b.sort_order || 99)));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return items;
+}
+
+export async function submitInquiry(payload) {
+  if (!import.meta.env.VITE_BASE44_APP_ID) {
+    const key = "oasis_inquiries";
+    const existing = JSON.parse(window.localStorage.getItem(key) || "[]");
+    existing.unshift({ ...payload, status: "new", saved_at: new Date().toISOString() });
+    window.localStorage.setItem(key, JSON.stringify(existing.slice(0, 50)));
+    return { stored: "local" };
+  }
+  await base44.entities.Inquiry.create({ status: "new", ...payload });
+  return { stored: "desk" };
+}

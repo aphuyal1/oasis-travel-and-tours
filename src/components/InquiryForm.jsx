@@ -1,0 +1,112 @@
+import { useState } from "react";
+import { submitInquiry } from "@/lib/useContent";
+
+const empty = {
+  name: "",
+  email: "",
+  phone: "",
+  origin: "Kathmandu",
+  destination: "",
+  depart_date: "",
+  return_date: "",
+  travelers: "2",
+  cabin: "Economy",
+  message: "",
+};
+
+export default function InquiryForm({ kind = "contact", journeyTitle = "", destination = "", title, intro }) {
+  const [form, setForm] = useState({ ...empty, destination, journey_title: journeyTitle });
+  const [state, setState] = useState("idle");
+  const [error, setError] = useState("");
+
+  const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  async function onSubmit(event) {
+    event.preventDefault();
+    setState("saving");
+    setError("");
+    try {
+      const result = await submitInquiry({
+        kind,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        origin: form.origin.trim(),
+        destination: form.destination.trim(),
+        depart_date: form.depart_date || undefined,
+        return_date: form.return_date || undefined,
+        travelers: form.travelers,
+        cabin: form.cabin,
+        journey_title: journeyTitle || form.destination,
+        message: form.message.trim(),
+      });
+      setState(result.stored);
+      setForm({ ...empty, destination, journey_title: journeyTitle });
+    } catch (err) {
+      console.error(err);
+      setError("The desk could not take that request just now. Please write to hello@oasistravelandtours.com.");
+      setState("idle");
+    }
+  }
+
+  if (state === "desk" || state === "local") {
+    return (
+      <div className="success">
+        <strong>Received.</strong>
+        <p>
+          {state === "desk"
+            ? "The Kathmandu desk has your note and will reply by email."
+            : "Your note is saved on this browser. Once the live desk is connected, new requests go straight to the editors."}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form className="form panel" onSubmit={onSubmit}>
+      <div>
+        <h2 style={{ fontSize: 34 }}>{title}</h2>
+        <p className="muted">{intro}</p>
+      </div>
+      <div className="form-row">
+        <label>Name<input required value={form.name} onChange={set("name")} autoComplete="name" /></label>
+        <label>Email<input required type="email" value={form.email} onChange={set("email")} autoComplete="email" /></label>
+      </div>
+      <div className="form-row">
+        <label>Phone<input value={form.phone} onChange={set("phone")} autoComplete="tel" /></label>
+        <label>Travelers<input value={form.travelers} onChange={set("travelers")} /></label>
+      </div>
+      {kind !== "contact" && (
+        <>
+          <div className="form-row">
+            <label>From<input value={form.origin} onChange={set("origin")} /></label>
+            <label>To<input required={kind === "ticket"} value={form.destination} onChange={set("destination")} /></label>
+          </div>
+          <div className="form-row">
+            <label>Depart<input type="date" value={form.depart_date} onChange={set("depart_date")} /></label>
+            <label>Return<input type="date" value={form.return_date} onChange={set("return_date")} /></label>
+          </div>
+          {kind === "ticket" && (
+            <label>
+              Cabin
+              <select value={form.cabin} onChange={set("cabin")}>
+                <option>Economy</option>
+                <option>Premium economy</option>
+                <option>Business</option>
+                <option>First</option>
+              </select>
+            </label>
+          )}
+        </>
+      )}
+      <label>
+        Note
+        <textarea value={form.message} onChange={set("message")} placeholder="Dates that can move, passport names, or a journey you already have in mind." />
+      </label>
+      {error && <p className="muted">{error}</p>}
+      <button className="btn" type="submit" disabled={state === "saving"}>
+        {state === "saving" ? "Sending…" : "Send to the Kathmandu desk"}
+      </button>
+    </form>
+  );
+}

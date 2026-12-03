@@ -1,0 +1,25 @@
+{
+  "name": "Leader",
+  "type": "object",
+  "description": "Founder, chief executive, and other public profiles",
+  "properties": {
+    "full_name": { "type": "string", "description": "Full name" },
+    "role": { "type": "string", "description": "Role" },
+    "photo_url": { "type": "string", "description": "Portrait" },
+    "bio": { "type": "string", "description": "Biography" },
+    "sort_order": { "type": "integer", "default": 1, "description": "Display order" },
+    "published": { "type": "boolean", "default": true }
+  },
+  "required": ["full_name", "role"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {
+      "$or": [
+        { "data.published": true },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

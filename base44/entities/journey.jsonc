@@ -1,0 +1,39 @@
+{
+  "name": "Journey",
+  "type": "object",
+  "description": "A Nepal or international travel package",
+  "properties": {
+    "title": { "type": "string", "description": "Package title" },
+    "slug": { "type": "string", "description": "URL slug" },
+    "region": {
+      "type": "string",
+      "enum": ["nepal", "world"],
+      "default": "nepal",
+      "description": "Nepal or an international journey"
+    },
+    "place": { "type": "string", "description": "Primary place name" },
+    "country": { "type": "string", "description": "Country" },
+    "days": { "type": "integer", "description": "Trip length in days" },
+    "season": { "type": "string", "description": "Best season" },
+    "price_from": { "type": "number", "description": "Starting land-package price in USD" },
+    "summary": { "type": "string", "description": "Short summary" },
+    "story": { "type": "string", "description": "Full description" },
+    "highlights": { "type": "string", "description": "Highlights, one per line" },
+    "includes": { "type": "string", "description": "What is included, one per line" },
+    "image_url": { "type": "string", "description": "Cover image" },
+    "featured": { "type": "boolean", "default": false },
+    "published": { "type": "boolean", "default": true }
+  },
+  "required": ["title", "slug", "region"],
+  "rls": {
+    "create": { "user_condition": { "role": "admin" } },
+    "read": {
+      "$or": [
+        { "data.published": true },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

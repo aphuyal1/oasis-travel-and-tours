@@ -1,0 +1,35 @@
+{
+  "name": "Inquiry",
+  "type": "object",
+  "description": "Ticket, journey, or contact request from the website",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["ticket", "journey", "contact"],
+      "description": "Request type"
+    },
+    "name": { "type": "string" },
+    "email": { "type": "string" },
+    "phone": { "type": "string" },
+    "origin": { "type": "string", "description": "Departure city" },
+    "destination": { "type": "string" },
+    "depart_date": { "type": "string", "format": "date" },
+    "return_date": { "type": "string", "format": "date" },
+    "travelers": { "type": "string" },
+    "cabin": { "type": "string" },
+    "journey_title": { "type": "string" },
+    "message": { "type": "string" },
+    "status": {
+      "type": "string",
+      "enum": ["new", "in_progress", "closed"],
+      "default": "new"
+    }
+  },
+  "required": ["kind", "name", "email"],
+  "rls": {
+    "create": true,
+    "read": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

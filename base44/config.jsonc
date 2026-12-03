@@ -1,0 +1,13 @@
+{
+  "name": "oasis-travel-and-tours",
+  "description": "Oasis Travel and Tours — worldwide ticketing from Kathmandu and curated journeys across Nepal, Thailand, Malaysia, Singapore, and Dubai.",
+  "visibility": "public",
+  "entitiesDir": "./entities",
+  "authDir": "./auth",
+  "site": {
+    "installCommand": "npm install",
+    "buildCommand": "npm run build",
+    "serveCommand": "npm run dev",
+    "outputDirectory": "./dist"
+  }
+}
