@@ -36,7 +36,7 @@ export default function Home() {
               <div><strong>Pay by QR</strong>After you select a domestic fare</div>
             </div>
           </div>
-          <FlightSearchPanel defaultMode="international" />
+          <FlightSearchPanel defaultMode="domestic" />
         </div>
       </section>
 
