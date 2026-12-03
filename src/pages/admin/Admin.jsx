@@ -345,8 +345,24 @@ function ReviewVideoEditor() {
   );
 }
 
+function storyStatus(row) {
+  if (row.archived) return "Archived";
+  if (row.published) return "Live";
+  return "Draft";
+}
+
 function StoryEditor() {
-  const blank = { title: "", slug: "", kind: "news", summary: "", body: "", image_url: "", author: "Oasis desk", published: false };
+  const blank = {
+    title: "",
+    slug: "",
+    kind: "news",
+    summary: "",
+    body: "",
+    image_url: "",
+    author: "Oasis desk",
+    published: true,
+    archived: false,
+  };
   const [rows, setRows] = useState([]);
   const [draft, setDraft] = useState(blank);
   const [message, setMessage] = useState("");
@@ -356,18 +372,39 @@ function StoryEditor() {
 
   const save = async (event) => {
     event.preventDefault();
-    const payload = stripMeta({ ...draft, slug: draft.slug || slugify(draft.title), published: Boolean(draft.published) });
+    const archived = Boolean(draft.archived);
+    const payload = stripMeta({
+      ...draft,
+      slug: draft.slug || slugify(draft.title),
+      published: archived ? true : Boolean(draft.published),
+      archived,
+    });
     if (draft.id) await base44.entities.Story.update(draft.id, payload);
     else await base44.entities.Story.create(payload);
     setDraft(blank);
-    setMessage("Saved.");
+    setMessage(archived ? "Saved to the archive." : "Saved.");
+    load();
+  };
+
+  const setArchived = async (archived) => {
+    if (!draft.id) {
+      setDraft((current) => ({ ...current, archived, published: archived ? true : current.published }));
+      return;
+    }
+    await base44.entities.Story.update(draft.id, stripMeta({
+      ...draft,
+      archived,
+      published: archived ? true : Boolean(draft.published),
+    }));
+    setDraft((current) => ({ ...current, archived, published: archived ? true : current.published }));
+    setMessage(archived ? "Moved to the archive." : "Restored to the live journal.");
     load();
   };
 
   return (
     <section>
       <h1 style={{ fontSize: 42 }}>News and articles</h1>
-      <p className="muted">Published pieces appear in the journal. Drafts stay here.</p>
+      <p className="muted">Create as many news notes and articles as you need. Archive older pieces so they move to the journal archive instead of staying on the main list.</p>
       {message && <p>{message}</p>}
       <div className="editor">
         <form className="form panel" onSubmit={save}>
@@ -385,21 +422,31 @@ function StoryEditor() {
           <label>Body<textarea style={{ minHeight: 220 }} value={draft.body || ""} onChange={(event) => setDraft({ ...draft, body: event.target.value })} /></label>
           <ImageField label="Cover image" value={draft.image_url} onChange={(image_url) => setDraft((current) => ({ ...current, image_url }))} />
           <label style={{ textTransform: "none", letterSpacing: 0 }}>
-            <span><input type="checkbox" checked={Boolean(draft.published)} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} /> Published</span>
+            <span><input type="checkbox" checked={Boolean(draft.published)} disabled={Boolean(draft.archived)} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} /> Published on the journal</span>
           </label>
-          <button className="btn" type="submit">{draft.id ? "Update" : "Publish to the desk"}</button>
+          <label style={{ textTransform: "none", letterSpacing: 0 }}>
+            <span><input type="checkbox" checked={Boolean(draft.archived)} onChange={(event) => setDraft({ ...draft, archived: event.target.checked, published: event.target.checked ? true : draft.published })} /> Archive this piece</span>
+          </label>
+          <p className="muted" style={{ margin: 0 }}>Archived news and articles stay readable under Journal → Archive.</p>
+          <button className="btn" type="submit">{draft.id ? "Update" : "Add to the journal"}</button>
         </form>
         <div>
           {rows.map((row) => (
-            <button key={row.id} className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} type="button" onClick={() => setDraft(row)}>
-              <span className="pill">{row.kind}</span> <span className="pill">{row.published ? "Live" : "Draft"}</span>
+            <button key={row.id} className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} type="button" onClick={() => setDraft({ ...blank, ...row })}>
+              <span className="pill">{row.kind}</span> <span className="pill">{storyStatus(row)}</span>
               <strong style={{ display: "block", marginTop: 6 }}>{row.title}</strong>
             </button>
           ))}
         </div>
       </div>
-      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
         <button className="btn ghost small" type="button" onClick={() => setDraft(blank)}>New piece</button>
+        {draft.id && !draft.archived && (
+          <button className="btn ghost small" type="button" onClick={() => setArchived(true)}>Move to archive</button>
+        )}
+        {draft.id && draft.archived && (
+          <button className="btn ghost small" type="button" onClick={() => setArchived(false)}>Restore to live journal</button>
+        )}
         {draft.id && (
           <button className="btn ghost small" type="button" onClick={async () => {
             await base44.entities.Story.delete(draft.id);

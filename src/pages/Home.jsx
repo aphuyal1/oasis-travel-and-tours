@@ -145,7 +145,7 @@ export default function Home() {
             <Link className="btn ghost" to="/journal">News and articles</Link>
           </div>
           <div className="journal-list">
-            {stories.slice(0, 3).map((story) => (
+            {stories.filter((story) => !story.archived).slice(0, 3).map((story) => (
               <Link className="journal-row" key={story.slug} to={`/journal/${story.slug}`}>
                 <img src={story.image_url} alt="" />
                 <div>
