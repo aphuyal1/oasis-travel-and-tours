@@ -1,14 +1,16 @@
-import { company } from "@/data/library";
 import InquiryForm from "@/components/InquiryForm";
+import { useSiteSettings } from "@/lib/useContent";
 
 export default function Contact() {
+  const { settings } = useSiteSettings();
   return (
     <main className="wrap" style={{ paddingBottom: 72 }}>
       <header className="page-hero">
         <p className="eyebrow">Contact</p>
-        <h1>Write to Kathmandu.</h1>
+        <h1>Write to {settings.city || "Kathmandu"}.</h1>
         <p>
-          {company.address}. {company.hours}. Email {company.email} or send the note below and the desk will answer.
+          {settings.address}. {settings.hours}. Email {settings.email}
+          {settings.phone ? ` or call ${settings.phone}` : ""} or send the note below and the desk will answer.
         </p>
       </header>
       <div className="detail">

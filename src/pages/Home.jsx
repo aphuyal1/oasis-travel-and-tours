@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
-import { money } from "@/data/library";
-import { useJourneys, useLeaders, useStories } from "@/lib/useContent";
+import { money, renderEmphasized } from "@/data/library";
+import { useJourneys, useLeaders, useSiteSettings, useStories } from "@/lib/useContent";
 
 export default function Home() {
   const { items: journeys } = useJourneys();
   const { items: stories } = useStories();
   const leaders = useLeaders();
+  const { settings } = useSiteSettings();
   const featured = journeys.filter((item) => item.featured).slice(0, 3);
+  const lowest = featured.concat(journeys).find((item) => item.price_from != null);
   const mosaic = [
     journeys.find((item) => item.slug === "everest-base-camp"),
     journeys.find((item) => item.slug === "thailand-bangkok-gulf"),
@@ -19,11 +21,13 @@ export default function Home() {
     <main>
       <section className="wrap hero">
         <div>
-          <p className="eyebrow">Kathmandu · Nepal</p>
-          <h1>Tickets for the world. <em>Journeys</em> with room to breathe.</h1>
-          <p className="lede">
-            Oasis Travel and Tours writes air tickets from Nepal to anywhere the route makes sense, and designs slower trips through the Himalaya, Thailand, Malaysia, Singapore, and Dubai.
-          </p>
+          <p className="eyebrow">{settings.hero_eyebrow || `${settings.city} · ${settings.country}`}</p>
+          <h1>
+            {renderEmphasized(settings.hero_title).map((part, index) => (
+              part.em ? <em key={index}>{part.text}</em> : <span key={index}>{part.text}</span>
+            ))}
+          </h1>
+          <p className="lede">{settings.hero_lede}</p>
           <div className="hero-actions">
             <Link className="btn" to="/tickets">Ask for a fare</Link>
             <Link className="btn ghost" to="/journeys">See the journeys</Link>
@@ -35,13 +39,17 @@ export default function Home() {
           </div>
         </div>
         <div className="hero-frame">
-          <img src="/places/hero.jpg" alt="Prayer flags above a Himalayan valley" />
+          <img src={settings.hero_image_url || "/places/hero.jpg"} alt="Travel photograph for Oasis Travel and Tours" />
           <aside className="ticket">
-            <header><span>Kathmandu desk</span><span>KTM</span></header>
-            <strong>Anywhere, explained.</strong>
-            <p>Fares with the baggage, the change rule, and a person who answers.</p>
+            <header><span>{settings.city || "Kathmandu"} desk</span><span>KTM</span></header>
+            <strong>{settings.ticket_card_title}</strong>
+            <p>{settings.ticket_card_text}</p>
             <div className="perforation" />
-            <p>Land journeys from {money(280)}. International airfare quoted beside them, not hidden inside them.</p>
+            <p>
+              {lowest
+                ? <>Land journeys from {money(lowest.price_from, lowest.currency)}. International airfare quoted beside them, not hidden inside them.</>
+                : "Land journeys priced in USD or NRs. International airfare quoted beside them."}
+            </p>
           </aside>
         </div>
       </section>
@@ -100,7 +108,7 @@ export default function Home() {
                   <div className="meta"><span>{item.country}</span><span>{item.days} days</span></div>
                   <h3>{item.title}</h3>
                   <p>{item.summary}</p>
-                  <div className="price">{money(item.price_from)} <small>land from</small></div>
+                  <div className="price">{money(item.price_from, item.currency)} <small>land from · {item.currency === "NPR" ? "NRs" : "USD"}</small></div>
                 </div>
               </Link>
             ))}

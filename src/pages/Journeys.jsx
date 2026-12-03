@@ -23,7 +23,7 @@ export default function Journeys() {
         <p className="eyebrow">Journeys</p>
         <h1>Nepal, then the warm cities.</h1>
         <p>
-          Every price is a land package from Kathmandu planning, in US dollars, before international airfare. The ticketing desk quotes the flights beside the trip so the dates agree.
+          Every price is a land package from Kathmandu planning, shown in US dollars or Nepalese rupees (NRs). The ticketing desk quotes international flights beside the trip so the dates agree.
         </p>
       </header>
       <div className="filters">
@@ -41,7 +41,7 @@ export default function Journeys() {
               <div className="meta"><span>{item.place}</span><span>{item.days} days</span></div>
               <h3>{item.title}</h3>
               <p>{item.summary}</p>
-              <div className="price">{money(item.price_from)} <small>land from · {item.season}</small></div>
+              <div className="price">{money(item.price_from, item.currency)} <small>land from · {item.currency === "NPR" ? "NRs" : "USD"} · {item.season}</small></div>
             </div>
           </Link>
         ))}

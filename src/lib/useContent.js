@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { journeys as starterJourneys, stories as starterStories, leaders as starterLeaders } from "@/data/library";
+import {
+  journeys as starterJourneys,
+  stories as starterStories,
+  leaders as starterLeaders,
+  siteDefaults,
+} from "@/data/library";
 
 async function readPublished(entityName, fallback) {
   if (!import.meta.env.VITE_BASE44_APP_ID) return fallback;
@@ -61,6 +66,37 @@ export function useLeaders() {
     };
   }, []);
   return items;
+}
+
+export function useSiteSettings() {
+  const [settings, setSettings] = useState(siteDefaults);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    async function load() {
+      if (!import.meta.env.VITE_BASE44_APP_ID) {
+        setReady(true);
+        return;
+      }
+      try {
+        const rows = await base44.entities.SiteSettings.filter({ key: "main" }, "-updated_date", 1);
+        if (live && Array.isArray(rows) && rows[0]) {
+          setSettings({ ...siteDefaults, ...rows[0] });
+        }
+      } catch (error) {
+        console.warn("Using starter site settings", error);
+      } finally {
+        if (live) setReady(true);
+      }
+    }
+    load();
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  return { settings, ready };
 }
 
 export async function submitInquiry(payload) {

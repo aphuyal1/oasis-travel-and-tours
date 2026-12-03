@@ -41,8 +41,11 @@ export default function JourneyDetail() {
         <div>
           <div className="panel" style={{ marginBottom: 14 }}>
             <div className="meta"><span>{journey.place}</span><span>{journey.season}</span></div>
-            <div className="price" style={{ fontSize: 36 }}>{money(journey.price_from)}</div>
-            <p className="muted">Land package from, per person. International airfare is quoted separately by the Kathmandu desk.</p>
+            <div className="price" style={{ fontSize: 36 }}>{money(journey.price_from, journey.currency)}</div>
+            <p className="muted">
+              Land package from, per person, in {journey.currency === "NPR" ? "Nepalese rupees (NRs)" : "US dollars"}.
+              International airfare is quoted separately by the Kathmandu desk.
+            </p>
           </div>
           <InquiryForm
             kind="journey"

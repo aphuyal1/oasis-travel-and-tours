@@ -1,7 +1,23 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { journeys as starterJourneys, leaders as starterLeaders, slugify, stories as starterStories } from "@/data/library";
+import {
+  journeys as starterJourneys,
+  leaders as starterLeaders,
+  siteDefaults,
+  slugify,
+  stories as starterStories,
+} from "@/data/library";
+
+function stripMeta(record) {
+  const payload = { ...record };
+  delete payload.id;
+  delete payload.created_date;
+  delete payload.updated_date;
+  delete payload.created_by_id;
+  delete payload.created_by;
+  return payload;
+}
 
 function useAdmin() {
   const [user, setUser] = useState(null);
@@ -43,7 +59,7 @@ function Gate({ phase }) {
         )}
         {phase === "signedout" && (
           <>
-            <p>Sign in with the Oasis admin account to publish news, articles, journeys, and leadership profiles.</p>
+            <p>Sign in with an Oasis admin account to edit the landing page, logo, profiles, news, articles, and journeys.</p>
             <button className="btn" type="button" onClick={signIn}>Sign in</button>
           </>
         )}
@@ -62,8 +78,9 @@ function Side() {
         <span className="brand-name" style={{ color: "#f8f4ec" }}>Oasis<small>Editor desk</small></span>
       </Link>
       <NavLink to="/admin" end>Overview</NavLink>
+      <NavLink to="/admin/site">Landing page and logo</NavLink>
       <NavLink to="/admin/stories">News and articles</NavLink>
-      <NavLink to="/admin/journeys">Journeys</NavLink>
+      <NavLink to="/admin/journeys">Journeys and pricing</NavLink>
       <NavLink to="/admin/leaders">Founder and CEO</NavLink>
       <NavLink to="/admin/inquiries">Inquiries</NavLink>
       <button className="linkish" type="button" onClick={() => base44.auth.logout("/")}>Sign out</button>
@@ -78,6 +95,104 @@ async function uploadImage(file) {
   return result.file_url || result.url || "";
 }
 
+function ImageField({ label, value, onChange }) {
+  return (
+    <>
+      <label>
+        {label}
+        <input value={value || ""} onChange={(event) => onChange(event.target.value)} placeholder="Image URL or upload below" />
+      </label>
+      <label>
+        Upload image
+        <input
+          type="file"
+          accept="image/*"
+          onChange={async (event) => {
+            const url = await uploadImage(event.target.files?.[0]);
+            if (url) onChange(url);
+          }}
+        />
+      </label>
+      {value ? <img className="thumb" src={value} alt="" /> : null}
+    </>
+  );
+}
+
+function SiteEditor() {
+  const [draft, setDraft] = useState(siteDefaults);
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    base44.entities.SiteSettings.filter({ key: "main" }, "-updated_date", 1)
+      .then((rows) => {
+        if (rows?.[0]) setDraft({ ...siteDefaults, ...rows[0] });
+      })
+      .catch((error) => setMessage(error.message));
+  }, []);
+
+  const set = (key) => (event) => setDraft((current) => ({ ...current, [key]: event.target.value }));
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setMessage("");
+    try {
+      const payload = stripMeta({ ...draft, key: "main", published: true });
+      if (draft.id) await base44.entities.SiteSettings.update(draft.id, payload);
+      else {
+        const created = await base44.entities.SiteSettings.create(payload);
+        setDraft({ ...siteDefaults, ...created });
+      }
+      setMessage("Landing page, logo, and company details are live.");
+      const rows = await base44.entities.SiteSettings.filter({ key: "main" }, "-updated_date", 1);
+      if (rows?.[0]) setDraft({ ...siteDefaults, ...rows[0] });
+    } catch (error) {
+      setMessage(error.message || "Could not save site settings.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section>
+      <h1 style={{ fontSize: 42 }}>Landing page and logo</h1>
+      <p className="muted">Upload the company logo, rewrite the home hero, and keep the address and email current. Changes appear on the public site after save.</p>
+      {message && <p>{message}</p>}
+      <form className="form panel" onSubmit={save} style={{ maxWidth: 820 }}>
+        <ImageField label="Logo" value={draft.logo_url} onChange={(logo_url) => setDraft((current) => ({ ...current, logo_url }))} />
+        <div className="form-row">
+          <label>Company name<input value={draft.company_name || ""} onChange={set("company_name")} /></label>
+          <label>Short name in header<input value={draft.short_name || ""} onChange={set("short_name")} /></label>
+        </div>
+        <div className="form-row">
+          <label>City<input value={draft.city || ""} onChange={set("city")} /></label>
+          <label>Country<input value={draft.country || ""} onChange={set("country")} /></label>
+        </div>
+        <div className="form-row">
+          <label>Email<input value={draft.email || ""} onChange={set("email")} /></label>
+          <label>Phone<input value={draft.phone || ""} onChange={set("phone")} /></label>
+        </div>
+        <label>Address<input value={draft.address || ""} onChange={set("address")} /></label>
+        <label>Hours<input value={draft.hours || ""} onChange={set("hours")} /></label>
+        <label>Home eyebrow<input value={draft.hero_eyebrow || ""} onChange={set("hero_eyebrow")} /></label>
+        <label>
+          Home headline
+          <input value={draft.hero_title || ""} onChange={set("hero_title")} />
+          <span className="muted">Wrap one word in *asterisks* for emphasis, for example *Journeys*.</span>
+        </label>
+        <label>Home supporting sentence<textarea value={draft.hero_lede || ""} onChange={set("hero_lede")} /></label>
+        <ImageField label="Home hero image" value={draft.hero_image_url} onChange={(hero_image_url) => setDraft((current) => ({ ...current, hero_image_url }))} />
+        <label>Ticket card title<input value={draft.ticket_card_title || ""} onChange={set("ticket_card_title")} /></label>
+        <label>Ticket card text<textarea value={draft.ticket_card_text || ""} onChange={set("ticket_card_text")} /></label>
+        <label>About page introduction<textarea style={{ minHeight: 140 }} value={draft.about_intro || ""} onChange={set("about_intro")} /></label>
+        <label>Footer blurb<textarea value={draft.footer_blurb || ""} onChange={set("footer_blurb")} /></label>
+        <button className="btn" type="submit" disabled={saving}>{saving ? "Saving…" : "Save landing page"}</button>
+      </form>
+    </section>
+  );
+}
+
 function StoryEditor() {
   const blank = { title: "", slug: "", kind: "news", summary: "", body: "", image_url: "", author: "Oasis desk", published: false };
   const [rows, setRows] = useState([]);
@@ -89,11 +204,7 @@ function StoryEditor() {
 
   const save = async (event) => {
     event.preventDefault();
-    const payload = { ...draft, slug: draft.slug || slugify(draft.title), published: Boolean(draft.published) };
-    delete payload.id;
-    delete payload.created_date;
-    delete payload.updated_date;
-    delete payload.created_by_id;
+    const payload = stripMeta({ ...draft, slug: draft.slug || slugify(draft.title), published: Boolean(draft.published) });
     if (draft.id) await base44.entities.Story.update(draft.id, payload);
     else await base44.entities.Story.create(payload);
     setDraft(blank);
@@ -120,11 +231,7 @@ function StoryEditor() {
           </div>
           <label>Summary<textarea value={draft.summary || ""} onChange={(event) => setDraft({ ...draft, summary: event.target.value })} /></label>
           <label>Body<textarea style={{ minHeight: 220 }} value={draft.body || ""} onChange={(event) => setDraft({ ...draft, body: event.target.value })} /></label>
-          <label>Image address<input value={draft.image_url || ""} onChange={(event) => setDraft({ ...draft, image_url: event.target.value })} placeholder="/places/kathmandu.jpg or an uploaded URL" /></label>
-          <label>Upload a cover<input type="file" accept="image/*" onChange={async (event) => {
-            const url = await uploadImage(event.target.files?.[0]);
-            if (url) setDraft((current) => ({ ...current, image_url: url }));
-          }} /></label>
+          <ImageField label="Cover image" value={draft.image_url} onChange={(image_url) => setDraft((current) => ({ ...current, image_url }))} />
           <label style={{ textTransform: "none", letterSpacing: 0 }}>
             <span><input type="checkbox" checked={Boolean(draft.published)} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} /> Published</span>
           </label>
@@ -154,9 +261,27 @@ function StoryEditor() {
 }
 
 function JourneyEditor() {
-  const blank = { title: "", slug: "", region: "nepal", place: "", country: "Nepal", days: 5, season: "", price_from: 0, summary: "", story: "", highlights: "", includes: "", image_url: "", featured: false, published: true };
+  const blank = {
+    title: "",
+    slug: "",
+    region: "nepal",
+    place: "",
+    country: "Nepal",
+    days: 5,
+    season: "",
+    currency: "USD",
+    price_from: 0,
+    summary: "",
+    story: "",
+    highlights: "",
+    includes: "",
+    image_url: "",
+    featured: false,
+    published: true,
+  };
   const [rows, setRows] = useState([]);
   const [draft, setDraft] = useState(blank);
+  const [message, setMessage] = useState("");
   const load = () => base44.entities.Journey.list("title", 100).then(setRows);
   useEffect(() => { load(); }, []);
   const set = (key) => (event) => {
@@ -165,23 +290,29 @@ function JourneyEditor() {
   };
   const save = async (event) => {
     event.preventDefault();
-    const payload = {
-      ...draft,
-      slug: draft.slug || slugify(draft.title),
-      days: Number(draft.days) || 1,
-      price_from: Number(draft.price_from) || 0,
-    };
-    delete payload.id;
-    delete payload.created_date;
-    delete payload.updated_date;
-    if (draft.id) await base44.entities.Journey.update(draft.id, payload);
-    else await base44.entities.Journey.create(payload);
-    setDraft(blank);
-    load();
+    setMessage("");
+    try {
+      const payload = stripMeta({
+        ...draft,
+        slug: draft.slug || slugify(draft.title),
+        days: Number(draft.days) || 1,
+        price_from: Number(draft.price_from) || 0,
+        currency: draft.currency === "NPR" ? "NPR" : "USD",
+      });
+      if (draft.id) await base44.entities.Journey.update(draft.id, payload);
+      else await base44.entities.Journey.create(payload);
+      setDraft(blank);
+      setMessage("Journey saved.");
+      load();
+    } catch (error) {
+      setMessage(error.message || "Could not save journey.");
+    }
   };
   return (
     <section>
-      <h1 style={{ fontSize: 42 }}>Journeys</h1>
+      <h1 style={{ fontSize: 42 }}>Journeys and pricing</h1>
+      <p className="muted">Set each package price in US dollars or Nepalese rupees (NRs). Upload a cover photo for the cards and detail page.</p>
+      {message && <p>{message}</p>}
       <div className="editor">
         <form className="form panel" onSubmit={save}>
           <label>Title<input required value={draft.title} onChange={set("title")} /></label>
@@ -200,25 +331,31 @@ function JourneyEditor() {
           </div>
           <div className="form-row">
             <label>Season<input value={draft.season || ""} onChange={set("season")} /></label>
-            <label>Price from USD<input type="number" value={draft.price_from} onChange={set("price_from")} /></label>
+            <label>Currency
+              <select value={draft.currency || "USD"} onChange={set("currency")}>
+                <option value="USD">US dollar (USD)</option>
+                <option value="NPR">Nepalese rupee (NRs)</option>
+              </select>
+            </label>
           </div>
+          <label>
+            Price from
+            <input type="number" value={draft.price_from} onChange={set("price_from")} />
+            <span className="muted">Shown on the site as {draft.currency === "NPR" ? "NRs" : "USD"}.</span>
+          </label>
           <label>Summary<textarea value={draft.summary || ""} onChange={set("summary")} /></label>
           <label>Story<textarea style={{ minHeight: 160 }} value={draft.story || ""} onChange={set("story")} /></label>
           <label>Highlights, one per line<textarea value={draft.highlights || ""} onChange={set("highlights")} /></label>
           <label>Included, one per line<textarea value={draft.includes || ""} onChange={set("includes")} /></label>
-          <label>Image<input value={draft.image_url || ""} onChange={set("image_url")} /></label>
-          <label>Upload<input type="file" accept="image/*" onChange={async (event) => {
-            const url = await uploadImage(event.target.files?.[0]);
-            if (url) setDraft((current) => ({ ...current, image_url: url }));
-          }} /></label>
+          <ImageField label="Cover image" value={draft.image_url} onChange={(image_url) => setDraft((current) => ({ ...current, image_url }))} />
           <label style={{ textTransform: "none" }}><span><input type="checkbox" checked={Boolean(draft.featured)} onChange={set("featured")} /> Featured on the home page</span></label>
           <label style={{ textTransform: "none" }}><span><input type="checkbox" checked={Boolean(draft.published)} onChange={set("published")} /> Published</span></label>
           <button className="btn" type="submit">{draft.id ? "Update journey" : "Add journey"}</button>
         </form>
         <div>
           {rows.map((row) => (
-            <button key={row.id} type="button" className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} onClick={() => setDraft(row)}>
-              <span className="pill">{row.region}</span>
+            <button key={row.id} type="button" className="panel" style={{ width: "100%", textAlign: "left", marginBottom: 10, cursor: "pointer" }} onClick={() => setDraft({ ...blank, ...row, currency: row.currency || "USD" })}>
+              <span className="pill">{row.region}</span> <span className="pill">{row.currency === "NPR" ? "NRs" : "USD"}</span>
               <strong style={{ display: "block" }}>{row.title}</strong>
             </button>
           ))}
@@ -232,33 +369,34 @@ function LeaderEditor() {
   const blank = { full_name: "", role: "", photo_url: "", bio: "", sort_order: 1, published: true };
   const [rows, setRows] = useState([]);
   const [draft, setDraft] = useState(blank);
+  const [message, setMessage] = useState("");
   const load = () => base44.entities.Leader.list("sort_order", 50).then(setRows);
   useEffect(() => { load(); }, []);
   const save = async (event) => {
     event.preventDefault();
-    const payload = { ...draft, sort_order: Number(draft.sort_order) || 1 };
-    delete payload.id;
-    delete payload.created_date;
-    delete payload.updated_date;
-    if (draft.id) await base44.entities.Leader.update(draft.id, payload);
-    else await base44.entities.Leader.create(payload);
-    setDraft(blank);
-    load();
+    setMessage("");
+    try {
+      const payload = stripMeta({ ...draft, sort_order: Number(draft.sort_order) || 1 });
+      if (draft.id) await base44.entities.Leader.update(draft.id, payload);
+      else await base44.entities.Leader.create(payload);
+      setDraft(blank);
+      setMessage("Profile saved.");
+      load();
+    } catch (error) {
+      setMessage(error.message || "Could not save profile.");
+    }
   };
   return (
     <section>
       <h1 style={{ fontSize: 42 }}>Founder and chief executive</h1>
-      <p className="muted">Replace the starter names and portraits with the real founder and chief executive. Upload a square-ish photograph; the about page crops it from the top.</p>
+      <p className="muted">Edit names, roles, biographies, and upload profile photographs. Changes appear on About and the home page.</p>
+      {message && <p>{message}</p>}
       <div className="editor">
         <form className="form panel" onSubmit={save}>
           <label>Name<input required value={draft.full_name} onChange={(event) => setDraft({ ...draft, full_name: event.target.value })} /></label>
           <label>Role<input required value={draft.role} onChange={(event) => setDraft({ ...draft, role: event.target.value })} /></label>
           <label>Order<input type="number" value={draft.sort_order} onChange={(event) => setDraft({ ...draft, sort_order: event.target.value })} /></label>
-          <label>Photograph<input value={draft.photo_url || ""} onChange={(event) => setDraft({ ...draft, photo_url: event.target.value })} /></label>
-          <label>Upload portrait<input type="file" accept="image/*" onChange={async (event) => {
-            const url = await uploadImage(event.target.files?.[0]);
-            if (url) setDraft((current) => ({ ...current, photo_url: url }));
-          }} /></label>
+          <ImageField label="Profile photograph" value={draft.photo_url} onChange={(photo_url) => setDraft((current) => ({ ...current, photo_url }))} />
           <label>Biography<textarea style={{ minHeight: 180 }} value={draft.bio || ""} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} /></label>
           <label style={{ textTransform: "none" }}><span><input type="checkbox" checked={Boolean(draft.published)} onChange={(event) => setDraft({ ...draft, published: event.target.checked })} /> Visible on the site</span></label>
           <button className="btn" type="submit">{draft.id ? "Update profile" : "Add profile"}</button>
@@ -317,21 +455,31 @@ function Overview() {
   const [message, setMessage] = useState("");
   const seed = async () => {
     setMessage("Copying the starter library onto the desk…");
-    const [stories, trips, people] = await Promise.all([
+    const [stories, trips, people, settings] = await Promise.all([
       base44.entities.Story.list(),
       base44.entities.Journey.list(),
       base44.entities.Leader.list(),
+      base44.entities.SiteSettings.filter({ key: "main" }),
     ]);
     if (!stories.length) await base44.entities.Story.bulkCreate(starterStories);
     if (!trips.length) await base44.entities.Journey.bulkCreate(starterJourneys);
     if (!people.length) await base44.entities.Leader.bulkCreate(starterLeaders);
-    setMessage("Starter news, articles, journeys, and leadership profiles are now editable.");
+    if (!settings.length) await base44.entities.SiteSettings.create(siteDefaults);
+    setMessage("Starter landing page, news, articles, journeys, and leadership profiles are ready to edit.");
   };
   return (
     <section>
       <h1 style={{ fontSize: 48 }}>Good morning from Kathmandu.</h1>
-      <p className="muted">Write a news note, a longer article, a journey, or replace the founder and chief executive portraits. Guest requests from the site land under Inquiries.</p>
-      <button className="btn" type="button" onClick={seed}>Load starter library into the desk</button>
+      <p className="muted">
+        Admins can upload the logo, rewrite the landing page, edit founder and CEO profiles with photographs,
+        publish news and articles, and price each journey in USD or NRs.
+      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+        <Link className="btn" to="/admin/site">Edit landing page</Link>
+        <Link className="btn ghost" to="/admin/leaders">Edit profiles</Link>
+        <Link className="btn ghost" to="/admin/journeys">Edit pricing</Link>
+        <button className="btn ghost" type="button" onClick={seed}>Load starter library</button>
+      </div>
       {message && <p>{message}</p>}
     </section>
   );
@@ -346,6 +494,7 @@ export default function Admin() {
       <main className="admin-main">
         <Routes>
           <Route index element={<Overview />} />
+          <Route path="site" element={<SiteEditor />} />
           <Route path="stories" element={<StoryEditor />} />
           <Route path="journeys" element={<JourneyEditor />} />
           <Route path="leaders" element={<LeaderEditor />} />

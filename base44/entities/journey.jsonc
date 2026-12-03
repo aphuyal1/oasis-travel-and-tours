@@ -15,7 +15,13 @@
     "country": { "type": "string", "description": "Country" },
     "days": { "type": "integer", "description": "Trip length in days" },
     "season": { "type": "string", "description": "Best season" },
-    "price_from": { "type": "number", "description": "Starting land-package price in USD" },
+    "currency": {
+      "type": "string",
+      "enum": ["USD", "NPR"],
+      "default": "USD",
+      "description": "Price currency: US dollars or Nepalese rupees (NRs)"
+    },
+    "price_from": { "type": "number", "description": "Starting land-package price in the chosen currency" },
     "summary": { "type": "string", "description": "Short summary" },
     "story": { "type": "string", "description": "Full description" },
     "highlights": { "type": "string", "description": "Highlights, one per line" },

@@ -1,8 +1,8 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useState } from "react";
-import { company } from "@/data/library";
+import { useSiteSettings } from "@/lib/useContent";
 
-function Mark() {
+function DefaultMark() {
   return (
     <svg className="mark" viewBox="0 0 64 64" aria-hidden="true">
       <path d="M8 46 L24 24 L32 34 L42 16 L56 46 Z" fill="#e6d3a4" />
@@ -13,16 +13,24 @@ function Mark() {
 
 export default function Shell() {
   const [open, setOpen] = useState(false);
+  const { settings } = useSiteSettings();
   const close = () => setOpen(false);
+  const shortName = settings.short_name || "Oasis";
+  const companyName = settings.company_name || "Oasis Travel and Tours";
+
   return (
     <>
       <header className="site-header">
         <div className="wrap header-inner">
           <Link to="/" className="brand" onClick={close}>
-            <Mark />
+            {settings.logo_url ? (
+              <img className="mark mark-image" src={settings.logo_url} alt="" />
+            ) : (
+              <DefaultMark />
+            )}
             <span className="brand-name">
-              Oasis
-              <small>Travel and Tours</small>
+              {shortName}
+              <small>{companyName.replace(shortName, "").trim() || "Travel and Tours"}</small>
             </span>
           </Link>
           <button className="nav-toggle" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open}>
@@ -42,18 +50,16 @@ export default function Shell() {
       <footer className="site-footer">
         <div className="wrap footer-grid">
           <div>
-            <h3>Oasis Travel and Tours</h3>
-            <p>
-              A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai.
-              The mountains stay on the itinerary. The fare rules stay in plain language.
-            </p>
+            <h3>{companyName}</h3>
+            <p>{settings.footer_blurb}</p>
           </div>
           <div>
             <h3>Visit</h3>
             <p>
-              {company.address}<br />
-              {company.hours}<br />
-              {company.email}
+              {settings.address}<br />
+              {settings.hours}<br />
+              {settings.email}
+              {settings.phone ? <><br />{settings.phone}</> : null}
             </p>
           </div>
           <div>
@@ -68,8 +74,8 @@ export default function Shell() {
           </div>
         </div>
         <div className="wrap legal">
-          <span>© {new Date().getFullYear()} Oasis Travel and Tours, Kathmandu.</span>
-          <span>Land packages are quoted in US dollars and do not include international airfare unless the note says so.</span>
+          <span>© {new Date().getFullYear()} {companyName}, {settings.city || "Kathmandu"}.</span>
+          <span>Land packages can be priced in US dollars or Nepalese rupees (NRs). International airfare is quoted separately unless noted.</span>
         </div>
       </footer>
     </>

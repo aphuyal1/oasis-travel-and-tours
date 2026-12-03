@@ -9,6 +9,31 @@ export const company = {
   hours: "Sunday–Friday, 9:30–6:00 NPT",
 };
 
+export const siteDefaults = {
+  key: "main",
+  company_name: company.name,
+  short_name: company.short,
+  logo_url: "",
+  city: company.city,
+  country: company.country,
+  email: company.email,
+  phone: "",
+  address: company.address,
+  hours: company.hours,
+  hero_eyebrow: "Kathmandu · Nepal",
+  hero_title: "Tickets for the world. *Journeys* with room to breathe.",
+  hero_lede:
+    "Oasis Travel and Tours writes air tickets from Nepal to anywhere the route makes sense, and designs slower trips through the Himalaya, Thailand, Malaysia, Singapore, and Dubai.",
+  hero_image_url: "/places/hero.jpg",
+  ticket_card_title: "Anywhere, explained.",
+  ticket_card_text: "Fares with the baggage, the change rule, and a person who answers.",
+  footer_blurb:
+    "A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai. The mountains stay on the itinerary. The fare rules stay in plain language.",
+  about_intro:
+    "Oasis Travel and Tours is a Kathmandu company. We issue air tickets for journeys around the world, and we sell land packages through Nepal’s valleys, wildlife parks, and pilgrimage sites, plus Thailand, Malaysia, Singapore, and Dubai. The work is personal on purpose: fewer departures, clearer notes, and someone who knows which Lukla flight is worth waiting for.",
+  published: true,
+};
+
 export const leaders = [
   {
     full_name: "Aarav Adhikari",
@@ -40,6 +65,7 @@ export const journeys = [
     days: 14,
     season: "March–May and October–November",
     price_from: 1450,
+    currency: "USD",
     featured: true,
     published: true,
     image_url: "/places/everest.jpg",
@@ -67,6 +93,7 @@ export const journeys = [
     days: 12,
     season: "October–December and March–April",
     price_from: 1180,
+    currency: "USD",
     featured: true,
     published: true,
     image_url: "/places/annapurna.jpg",
@@ -94,6 +121,7 @@ export const journeys = [
     days: 5,
     season: "Year-round, clearest in autumn",
     price_from: 420,
+    currency: "USD",
     featured: true,
     published: true,
     image_url: "/places/pokhara.jpg",
@@ -121,6 +149,7 @@ export const journeys = [
     days: 4,
     season: "October–March",
     price_from: 480,
+    currency: "USD",
     featured: false,
     published: true,
     image_url: "/places/chitwan.jpg",
@@ -148,6 +177,7 @@ export const journeys = [
     days: 4,
     season: "October–April for clear light",
     price_from: 340,
+    currency: "USD",
     featured: false,
     published: true,
     image_url: "/places/kathmandu.jpg",
@@ -175,6 +205,7 @@ export const journeys = [
     days: 15,
     season: "May–October",
     price_from: 2100,
+    currency: "USD",
     featured: false,
     published: true,
     image_url: "/places/mustang.jpg",
@@ -202,6 +233,7 @@ export const journeys = [
     days: 3,
     season: "October–March",
     price_from: 280,
+    currency: "USD",
     featured: false,
     published: true,
     image_url: "/places/lumbini.jpg",
@@ -229,6 +261,7 @@ export const journeys = [
     days: 7,
     season: "November–February",
     price_from: 890,
+    currency: "USD",
     featured: true,
     published: true,
     image_url: "/places/thailand.jpg",
@@ -256,6 +289,7 @@ export const journeys = [
     days: 6,
     season: "December–March and June–August",
     price_from: 820,
+    currency: "USD",
     featured: true,
     published: true,
     image_url: "/places/malaysia.jpg",
@@ -283,6 +317,7 @@ export const journeys = [
     days: 5,
     season: "February–April and July–September",
     price_from: 980,
+    currency: "USD",
     featured: false,
     published: true,
     image_url: "/places/singapore.jpg",
@@ -310,6 +345,7 @@ export const journeys = [
     days: 6,
     season: "November–March",
     price_from: 1150,
+    currency: "USD",
     featured: true,
     published: true,
     image_url: "/places/dubai.jpg",
@@ -393,13 +429,33 @@ export const stories = [
   },
 ];
 
-export function money(amount) {
+export function normalizeCurrency(currency) {
+  const value = String(currency || "USD").toUpperCase();
+  if (value === "NPR" || value === "NRS" || value === "RS" || value === "NRS.") return "NPR";
+  return "USD";
+}
+
+export function money(amount, currency = "USD") {
   if (amount == null || amount === "") return "";
+  const code = normalizeCurrency(currency);
+  if (code === "NPR") {
+    return `NRs ${new Intl.NumberFormat("en-NP", { maximumFractionDigits: 0 }).format(Number(amount))}`;
+  }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   }).format(Number(amount));
+}
+
+export function renderEmphasized(title) {
+  const parts = String(title || "").split(/(\*[^*]+\*)/g).filter(Boolean);
+  return parts.map((part) => {
+    if (part.startsWith("*") && part.endsWith("*")) {
+      return { text: part.slice(1, -1), em: true };
+    }
+    return { text: part, em: false };
+  });
 }
 
 export function lines(value) {
