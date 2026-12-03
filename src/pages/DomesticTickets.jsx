@@ -103,10 +103,10 @@ export default function DomesticTickets() {
     <main style={{ paddingBottom: 72 }}>
       <header className="wrap page-hero">
         <p className="eyebrow">Nepal domestic flights</p>
-        <h1>Search Nepal cities only, then pay by QR.</h1>
+        <h1>Flights across Nepal, then pay by QR.</h1>
         <p>
-          From and To lists are Nepal airports only (Kathmandu, Pokhara, Lukla, and the rest of the domestic network).
-          Select a fare, pay via Siddhartha Bank QR, then send booking details to the desk.
+          Search Kathmandu, Pokhara, Lukla, and the rest of the domestic network.
+          Choose a fare, pay with Siddhartha Bank QR, then send your booking details to the desk.
         </p>
         <p style={{ marginTop: 14 }}>
           <Link className="btn ghost small" to="/tickets">International inquiry form</Link>
@@ -118,7 +118,7 @@ export default function DomesticTickets() {
           <div className="flight-mode-tabs" aria-hidden="true">
             <div className="on" style={{ borderRadius: 999, padding: "12px 14px" }}>
               <strong>Domestic Flights</strong>
-              <span style={{ display: "block", marginTop: 2, fontSize: 11, color: "rgba(255,255,255,0.82)" }}>Nepal cities only</span>
+              <span style={{ display: "block", marginTop: 2, fontSize: 11, color: "rgba(255,255,255,0.82)" }}>Across Nepal</span>
             </div>
           </div>
           <form className="flight-search-form" onSubmit={onSearch}>
@@ -232,9 +232,9 @@ export default function DomesticTickets() {
             {selected ? (showForm ? "Confirm after payment" : "Next: pay, then confirm") : "Need help from the desk?"}
           </h2>
           <ul className="checklist">
-            <li>Only Nepal domestic airports appear in From / To.</li>
+            <li>Choose any Nepal domestic airport for From and To.</li>
             <li>Select a fare, pay via Siddhartha QR, then confirm names.</li>
-            <li>Inquiries also show in Admin → Inquiries.</li>
+            <li>The Kathmandu desk matches your payment and issues the ticket.</li>
           </ul>
         </div>
         {(showForm || !selected) ? (

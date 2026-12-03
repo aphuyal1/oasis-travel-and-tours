@@ -58,19 +58,19 @@ export default function FlightSearchPanel({ defaultMode = "international", compa
           onClick={() => setMode("domestic")}
         >
           <strong>Domestic Flights</strong>
-          <span>Nepal cities only</span>
+          <span>Across Nepal</span>
         </button>
       </div>
 
       {mode === "international" ? (
         <div className="flight-intl-form">
           <p className="flight-intl-note">
-            No live international search — send your route and details. The inquiry appears in the admin portal for the Kathmandu desk.
+            Search airports, share your dates and contacts, and the Kathmandu desk will send clear fare options by email.
           </p>
           <InquiryForm
             kind="ticket"
             title="International flight inquiry"
-            intro="Type to search airports worldwide, then send your details. The inquiry goes to the admin portal."
+            intro="Choose From and To, then tell us who is traveling. We reply before anything is issued."
             origin="Kathmandu (KTM) · Tribhuvan International Airport"
           />
         </div>
