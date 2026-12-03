@@ -36,13 +36,13 @@ export default function Shell() {
             Menu
           </button>
           <nav className={open ? "nav open" : "nav"}>
-            <NavLink to="/journeys" onClick={close}>Journeys</NavLink>
             <NavLink to="/tickets" onClick={close}>Tickets</NavLink>
             <NavLink to="/tickets/nepal" onClick={close}>Nepal flights</NavLink>
+            <NavLink to="/journeys" onClick={close}>Packages</NavLink>
             <NavLink to="/journal" onClick={close}>Journal</NavLink>
             <NavLink to="/about" onClick={close}>About</NavLink>
             <NavLink to="/contact" onClick={close}>Contact</NavLink>
-            <Link to="/tickets" className="btn small" onClick={close}>Plan a trip</Link>
+            <Link to="/tickets" className="btn small" onClick={close}>Ask for a fare</Link>
           </nav>
         </div>
       </header>

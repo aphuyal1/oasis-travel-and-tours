@@ -21,12 +21,12 @@ export const siteDefaults = {
   address: company.address,
   hours: company.hours,
   hero_eyebrow: "Kathmandu · Nepal",
-  hero_title: "Tickets for the world. *Journeys* with room to breathe.",
+  hero_title: "Ticketing first. *Tour packages* that follow the fare.",
   hero_lede:
-    "Oasis Holidays Travels & Tours writes air tickets from Nepal to anywhere the route makes sense, and designs slower trips through the Himalaya, Thailand, Malaysia, Singapore, and Dubai.",
+    "Oasis Holidays Travels & Tours starts with air tickets — worldwide from Kathmandu and domestic across Nepal — then builds travel and tour packages through the Himalaya, Thailand, Malaysia, Singapore, and Dubai.",
   hero_image_url: "/places/hero.jpg",
-  ticket_card_title: "Anywhere, explained.",
-  ticket_card_text: "Fares with the baggage, the change rule, and a person who answers.",
+  ticket_card_title: "Fares first.",
+  ticket_card_text: "Worldwide and Nepal domestic tickets, with baggage and change rules in plain language.",
   footer_blurb:
     "A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai. The mountains stay on the itinerary. The fare rules stay in plain language.",
   about_intro:

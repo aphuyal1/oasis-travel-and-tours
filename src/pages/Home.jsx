@@ -29,13 +29,14 @@ export default function Home() {
           </h1>
           <p className="lede">{settings.hero_lede}</p>
           <div className="hero-actions">
-            <Link className="btn" to="/tickets">Ask for a fare</Link>
-            <Link className="btn ghost" to="/journeys">See the journeys</Link>
+            <Link className="btn" to="/tickets">Worldwide tickets</Link>
+            <Link className="btn gold" to="/tickets/nepal">Nepal flights</Link>
+            <Link className="btn ghost" to="/journeys">Tour packages</Link>
           </div>
           <div className="hero-note">
-            <div><strong>Worldwide</strong>One desk for the whole routing</div>
-            <div><strong>Nepal first</strong>Treks, valleys, and the lowland</div>
-            <div><strong>Four abroad</strong>Warmth when Kathmandu turns cool</div>
+            <div><strong>Ticketing first</strong>Worldwide and Nepal domestic fares</div>
+            <div><strong>Then packages</strong>Nepal treks and warm-country weeks</div>
+            <div><strong>One desk</strong>Fare rules explained before payment</div>
           </div>
         </div>
         <div className="hero-frame">
@@ -47,40 +48,70 @@ export default function Home() {
             <div className="perforation" />
             <p>
               {lowest
-                ? <>Land journeys from {money(lowest.price_from, lowest.currency)}. International airfare quoted beside them, not hidden inside them.</>
-                : "Land journeys priced in USD or NRs. International airfare quoted beside them."}
+                ? <>Tour packages from {money(lowest.price_from, lowest.currency)}. Air tickets quoted beside them, not hidden inside them.</>
+                : "Tour packages priced in USD or NRs. Air tickets quoted beside them."}
             </p>
           </aside>
         </div>
       </section>
 
-      <section className="wrap">
-        <div className="band">
-          <article>
-            <span>01</span>
-            <h2>Ticketing</h2>
-            <p>One-way, return, and multi-city tickets from Kathmandu, including the domestic flight that has to meet a trek.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h2>Nepal</h2>
-            <p>Everest, Annapurna, Mustang, Pokhara, Chitwan, Lumbini, and the Kathmandu Valley, paced by people who live here.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h2>Beyond</h2>
-            <p>Thailand, Malaysia, Singapore, and Dubai, with hotels and flight times agreed before the ticket is issued.</p>
-          </article>
+      <section className="section ticketing-first">
+        <div className="wrap">
+          <div className="section-head">
+            <h2>Ticketing comes first.</h2>
+            <p>Start with the fare. Worldwide routings from Kathmandu, plus Nepal domestic sectors timed to a trek or a family visit.</p>
+          </div>
+          <div className="ticket-lanes">
+            <article className="ticket-lane">
+              <span className="eyebrow">01 · Worldwide</span>
+              <h3>Air tickets anywhere the route makes sense</h3>
+              <p>One-way, return, student, family, and multi-city tickets. Baggage, change rules, and connection times come with the quote.</p>
+              <ul className="checklist">
+                <li>Kathmandu origins every day; other origins when the trip needs them.</li>
+                <li>Thailand, Malaysia, Singapore, Dubai, and farther on one conversation.</li>
+                <li>Nothing issued until the fare note is clear.</li>
+              </ul>
+              <Link className="btn" to="/tickets">Open worldwide ticketing</Link>
+            </article>
+            <article className="ticket-lane">
+              <span className="eyebrow">02 · Nepal domestic</span>
+              <h3>Flights across Nepal with live or desk pricing</h3>
+              <p>Search Kathmandu, Pokhara, Biratnagar, Bhairahawa, Lukla, and more. Airline API keys power live fares; desk rates stay published until then.</p>
+              <ul className="checklist">
+                <li>Sector search with date and traveler count.</li>
+                <li>Select a flight and send it straight to the desk.</li>
+                <li>Mountain sectors noted for weather and weight.</li>
+              </ul>
+              <Link className="btn gold" to="/tickets/nepal">Search Nepal flights</Link>
+            </article>
+          </div>
         </div>
       </section>
 
-      <section className="section">
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="section-head">
-            <h2>Places we keep returning to.</h2>
-            <p>A short map of the house style: high trails, a lake, and four cities that Kathmandu travelers actually ask for.</p>
+            <h2>Then the travel and tour packages.</h2>
+            <p>Nepal treks and valley days, plus Thailand, Malaysia, Singapore, and Dubai — land priced in USD or NRs, tickets quoted beside the plan.</p>
           </div>
-          <div className="mosaic">
+          <div className="band">
+            <article>
+              <span>Nepal</span>
+              <h2>Trails and valleys</h2>
+              <p>Everest, Annapurna, Mustang, Pokhara, Chitwan, Lumbini, and the Kathmandu Valley.</p>
+            </article>
+            <article>
+              <span>Abroad</span>
+              <h2>Warm weeks</h2>
+              <p>Thailand, Malaysia, Singapore, and Dubai with hotels that match the flight times.</p>
+            </article>
+            <article>
+              <span>Together</span>
+              <h2>Ticket + land</h2>
+              <p>The same desk that prices the package can issue the air ticket that gets you there.</p>
+            </article>
+          </div>
+          <div className="mosaic" style={{ marginTop: 28 }}>
             {mosaic.map((place) => (
               <Link key={place.slug} to={`/journeys/${place.slug}`}>
                 <img src={place.image_url} alt={place.place} />
@@ -97,8 +128,8 @@ export default function Home() {
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <div className="section-head">
-            <h2>Journeys with the days left in.</h2>
-            <Link className="btn ghost" to="/journeys">All journeys</Link>
+            <h2>Featured tour packages.</h2>
+            <Link className="btn ghost" to="/journeys">All packages</Link>
           </div>
           <div className="cards">
             {featured.map((item) => (
