@@ -1,12 +1,47 @@
 export const company = {
-  name: "Oasis Holidays Travels & Tours",
+  name: "Oasis Holidays Travels & Tours Pvt. Ltd.",
   short: "Oasis",
   city: "Kathmandu",
   country: "Nepal",
   email: "hello@oasistravelandtours.com",
   desk: "Kathmandu ticketing desk",
-  address: "Durbar Marg, Kathmandu, Nepal",
+  address: "Naxal-01, Kathmandu, Nepal",
   hours: "Sunday–Friday, 9:30–6:00 NPT",
+  tagline: "Your trusted partner for memorable travel experiences",
+};
+
+export const aboutContent = {
+  tagline: company.tagline,
+  story: [
+    "Oasis Holidays Travels & Tours Pvt. Ltd. is a trusted travel and tourism company based in Naxal-01, Kathmandu, Nepal. We deliver reliable services, personalized solutions, and professional expertise for individuals, families, corporate clients, and international travelers.",
+    "Every journey should feel comfortable, seamless, and memorable — whether it is a short domestic trip or a long international itinerary. Our mission is to make travel easier and more enjoyable with clear planning, transparent communication, and a customer-first desk.",
+  ],
+  services: [
+    { title: "Domestic air ticketing", text: "Convenient flight bookings across Nepal." },
+    { title: "International air ticketing", text: "Competitive worldwide airfare with clear fare rules." },
+    { title: "Domestic holiday packages", text: "Custom trips across Nepal’s destinations." },
+    { title: "International holiday packages", text: "Leisure, family, and group tours abroad." },
+    { title: "Visa assistance", text: "Guidance and documentation support for international visas." },
+    { title: "Hotel reservations", text: "Comfortable stays through to luxury rooms worldwide." },
+    { title: "Trekking & tour packages", text: "Nepal’s nature, culture, and adventure — paced properly." },
+    { title: "Vehicle rental", text: "Transport for individuals, families, and corporate groups with Sajilo Rental." },
+    { title: "Corporate & group travel", text: "Business travel, delegations, and group movements." },
+  ],
+  why: [
+    "Professional, customer-focused service",
+    "Personalized travel planning",
+    "Reliable domestic and international ticketing",
+    "Competitive packages and hotel rates",
+    "Dedicated visa documentation support",
+    "Efficient corporate and group travel management",
+    "Transparency, trust, and clear communication",
+  ],
+  vision:
+    "To become a preferred travel management company in Nepal by delivering outstanding experiences, lasting relationships, and high professional standards.",
+  mission:
+    "To provide comprehensive, reliable, and value-driven travel services that make every journey convenient, comfortable, and memorable.",
+  closing:
+    "We do more than arrange trips — we create experiences and turn travel plans into journeys you can trust. Family holiday, international vacation, business trip, or group tour: the Oasis desk is ready to make the arrangements smooth and worry-free.",
 };
 
 export const siteDefaults = {
@@ -20,7 +55,7 @@ export const siteDefaults = {
   phone: "",
   address: company.address,
   hours: company.hours,
-  hero_eyebrow: "Kathmandu · Nepal",
+  hero_eyebrow: "Naxal · Kathmandu · Nepal",
   hero_title: "Book *international* and *Nepal* flights first.",
   hero_lede:
     "Ask the Kathmandu desk for worldwide tickets, or search domestic flights across Nepal and pay by bank QR. Add a Sajilo Rental car or a tour package whenever the trip needs it.",
@@ -28,9 +63,8 @@ export const siteDefaults = {
   ticket_card_title: "Flights first.",
   ticket_card_text: "Worldwide quotes from the desk. Nepal domestic fares with easy QR payment.",
   footer_blurb:
-    "A Kathmandu house for worldwide air tickets and journeys through Nepal, Thailand, Malaysia, Singapore, and Dubai. The mountains stay on the itinerary. The fare rules stay in plain language.",
-  about_intro:
-    "Oasis Holidays Travels & Tours is a Kathmandu company. We issue air tickets for journeys around the world, and we sell land packages through Nepal’s valleys, wildlife parks, and pilgrimage sites, plus Thailand, Malaysia, Singapore, and Dubai. The work is personal on purpose: fewer departures, clearer notes, and someone who knows which Lukla flight is worth waiting for.",
+    "Oasis Holidays Travels & Tours Pvt. Ltd. — your trusted partner in Naxal, Kathmandu for domestic and international ticketing, holiday packages, visas, hotels, trekking, and vehicle rental.",
+  about_intro: aboutContent.story.join(" "),
   facebook_url: "",
   instagram_url: "",
   tiktok_url: "",
@@ -38,7 +72,7 @@ export const siteDefaults = {
   google_maps_embed_url: "",
   reviews_heading: "What travelers say",
   reviews_intro:
-    "Google reviews from the Kathmandu desk, plus traveler videos from YouTube. Admins keep this section current.",
+    "Reviews from travelers who booked tickets, packages, and trips through the Kathmandu desk.",
   published: true,
 };
 

@@ -18,7 +18,7 @@ export default function Shell() {
   const { settings } = useSiteSettings();
   const close = () => setOpen(false);
   const shortName = settings.short_name || "Oasis";
-  const companyName = settings.company_name || "Oasis Holidays Travels & Tours";
+  const companyName = settings.company_name || "Oasis Holidays Travels & Tours Pvt. Ltd.";
   const logo = settings.logo_url || "/logo.jpg";
 
   return (

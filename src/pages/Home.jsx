@@ -134,9 +134,9 @@ export default function Home() {
         <div className="wrap split">
           <div>
             <p className="eyebrow">The house</p>
-            <h2 style={{ fontSize: "clamp(36px, 4vw, 56px)", margin: "10px 0 12px" }}>A founder who still reads the hard itineraries, and a chief executive who still reads the fare rules.</h2>
-            <p className="muted">Oasis is run from Kathmandu. One of them plans the trail. The other will not issue a ticket until the rules are readable.</p>
-            <Link className="btn" to="/about" style={{ marginTop: 16 }}>Meet them</Link>
+            <h2 style={{ fontSize: "clamp(36px, 4vw, 56px)", margin: "10px 0 12px" }}>Your journey, our commitment.</h2>
+            <p className="muted">Oasis Holidays Travels & Tours Pvt. Ltd. is based in Naxal, Kathmandu — ticketing, packages, visas, hotels, trekking, and cars from one trusted desk.</p>
+            <Link className="btn" to="/about" style={{ marginTop: 16 }}>About Oasis</Link>
           </div>
           <div className="portrait-row">
             {leaders.map((person) => (
